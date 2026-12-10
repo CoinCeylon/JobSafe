@@ -1,0 +1,23 @@
+name: Aiken contracts
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["contracts/aiken/**", ".github/workflows/aiken.yml"]
+  pull_request:
+    paths: ["contracts/aiken/**", ".github/workflows/aiken.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/aiken
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aiken-lang/setup-aiken@v1
+        with:
+          version: v1.1.24
+      - run: aiken fmt --check
+      - run: aiken check -D
+      - run: aiken build

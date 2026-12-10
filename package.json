@@ -1,0 +1,14 @@
+{
+  "name": "jobsafe",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "aiken": "aiken",
+    "contracts:check": "cd contracts/aiken && aiken check",
+    "contracts:build": "cd contracts/aiken && aiken build"
+  },
+  "devDependencies": {
+    "@aiken-lang/aiken": "1.1.24"
+  }
+}
