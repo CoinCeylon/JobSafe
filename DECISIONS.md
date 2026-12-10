@@ -22,3 +22,16 @@ Main decisions for JobSafe, newest at the bottom of each phase. Each entry: what
 | D0.14 | `SLBFE_PKH` comes from the wallet's **public address** via `node scripts/pkh.mjs addr_test1…` (no dependencies; tested against the CIP-19 vector). | Nobody has to paste the recovery phrase into a tool to get the key hash. | Derive from the mnemonic with Mesh. |
 | D0.15 | One demo registry in `scripts/seed-data.json` with **fictional** agencies and `JS-LIC-*` / `JOB-2026-*` IDs. Used by both the seed script (Phase 2) and the AI fixtures (Phase 4). | Bot verdicts and on-chain data line up in the demo; fictional names avoid implicating real agencies. | Real agency names and licence numbers. |
 | D0.16 | AI fixtures: **23 synthetic ads** (10 en, 7 si, 6 ta) with expected fields and verdicts, checked against the plan's verdict rule. Real ads go in `ai-bot/fixtures/raw/` only after personal data is removed. Sinhala and Tamil text needs a native-speaker check. | Gives a measurable eval now; real screenshots need a human to collect and anonymise. | Wait for real ads before building the eval. |
+
+## Phase 1 — Cardano contracts (Fri 11 Dec 2026)
+
+| # | Decision | Why | Alternative not taken |
+|---|---|---|---|
+| D1.1 | **Phases reach `main` only through a pull request that the user merges.** Claude never merges into `main`. (Phase 0 was merged directly before this rule.) | User keeps final control of `main`. | Merge after verbal approval. |
+| D1.2 | Plan validators kept as written, with one hardening change: the "one escrow input" check compares the **payment credential (script hash)**, not the full address. | Two inputs at the same script with different stake keys would otherwise pass as "single input" (double satisfaction). Covered by a test. | Full-address comparison as in the plan. |
+| D1.3 | stdlib **v4.0.0** works with the plan's code unchanged, so the v2.2.1 fallback from D0.5 is not needed. | All imports exist with the same signatures. | — |
+| D1.4 | Token asset name = the **record id as-is** (e.g. `JOB-2026-001`, `JS-LIC-1001`, max 32 bytes). The plan mixes `stringToHex(refId)` for minting with `"JOB_" + id` for lookup; Phase 2 must use the plain id for both. | Ids already differ by prefix; one rule avoids lookup bugs. | `JOB_` / `LIC_` prefixes. |
+| D1.5 | Tests live **inline in each validator file** (26 in total). | Aiken can't import a validator from another module. | Separate `*_test.ak` files. |
+| D1.6 | Preprod deployment happens in Phase 2 via the seed script. Phase 1 ships the compiled `plutus.json` (committed). No reference scripts yet: escrow is 1.5 KB, fine to include in each transaction. | Script addresses depend on `SLBFE_PKH`, which needs the shared SLBFE wallet first. | Deploy unparameterised scripts now. |
+| D1.7 | `Refund` needs the transaction's validity start to be **strictly after** `deadline`; a refund at exactly the deadline fails. | Matches `interval.is_entirely_after`; no ambiguity at the boundary. | Allow at the deadline. |
+
