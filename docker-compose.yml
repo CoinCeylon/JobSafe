@@ -1,0 +1,9 @@
+# Services are added phase by phase: backend (Phase 2), ai-bot (Phase 4), frontend (Phase 5).
+services:
+  proof-server:
+    # Tag must match the Compact compiler version (Midnight compatibility matrix). Re-check in Phase 3.
+    image: midnightntwrk/proof-server:${PROOF_SERVER_TAG:-9.0.2}
+    command: ["midnight-proof-server", "-v"]
+    ports:
+      - "6300:6300"
+    restart: unless-stopped

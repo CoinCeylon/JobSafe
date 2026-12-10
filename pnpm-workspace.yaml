@@ -1,0 +1,7 @@
+packages:
+  - backend
+  - frontend
+  - scripts
+  - contracts/midnight
+allowBuilds:
+  '@aiken-lang/aiken': true

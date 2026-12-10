@@ -1,0 +1,20 @@
+{
+  "agency_name": null,
+  "licence_no": null,
+  "job_order_id": null,
+  "country": "Poland",
+  "job_title": "Factory Worker",
+  "salary": 1500,
+  "currency": "EUR",
+  "contact_phone": "070 000 0002",
+  "fee_demanded": 50000,
+  "payment_method": "personal bank account",
+  "language": "en",
+  "red_flags": [
+    "no_slbfe_registration_needed",
+    "urgent_pressure",
+    "payment_to_personal_account",
+    "whatsapp_only_contact",
+    "no_licence_number"
+  ]
+}

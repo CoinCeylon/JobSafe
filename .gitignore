@@ -1,0 +1,39 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.mnemonic
+*.skey
+*.vkey
+*.key
+*.pem
+secrets/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build output
+dist/
+build/
+contracts/aiken/build
+contracts/midnight/managed/**/keys/
+contracts/midnight/managed/**/zkir/
+.vite/
+coverage/
+
+# Midnight private state / local data
+midnight-level-db/
+*.private-state*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
