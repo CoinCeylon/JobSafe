@@ -1,0 +1,123 @@
+# Phase 0 — setup guide (wallets, keys, Midnight)
+
+Follow this in order. It takes about 45 minutes the first time.
+
+> **Golden rule:** recovery phrases, API keys and bot tokens go **only** into your local `.env` file or a password manager. Never into git, chat, screenshots, issues or this document. Public addresses and key hashes are fine to share.
+
+Start by copying the template once:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+---
+
+## Step 2 — Cardano wallets on Preprod
+
+### 2a. Every member: Lace on Preprod with test ADA
+
+1. Install **Lace** from the Chrome Web Store (publisher: Input Output Global): <https://chromewebstore.google.com/detail/lace/gafhhkghbfjjkeiendhlofajokpaflmk>. Eternl also works.
+2. Create a **new** wallet just for this hackathon. Write the recovery phrase on paper or in a password manager. Do not reuse a wallet that holds real ADA.
+3. Switch the network: **Settings → Network → Preprod**. A "Preprod" badge appears at the top of the wallet, and your receive address starts with `addr_test1`.
+4. Copy your receive address (**Receive** → copy).
+5. Open the official faucet: <https://docs.cardano.org/cardano-testnets/tools/faucet>
+   - Environment: **Preprod Testnet**
+   - Action: **Receive test ADA**
+   - Paste your `addr_test1…` address → **Request funds**.
+   - The faucet allows about one request per address per day. Ask early.
+6. Wait 1–2 minutes until test ADA shows in Lace.
+7. **Collateral** (needed to sign any smart-contract transaction): **Settings → Collateral → Set collateral**, then confirm. Lace reserves 5 tADA for it. If you can't find it, Lace will also prompt you the first time a dApp asks for collateral.
+
+### 2b. One member: the shared "SLBFE" test wallet
+
+This wallet plays the SLBFE officer in the demo. It signs licence and job approvals and records visa and departure.
+
+1. In Lace, **Add wallet → Create** a second wallet named `JobSafe SLBFE (test)`, also on Preprod.
+2. Store its recovery phrase in a **shared password manager** entry (Bitwarden or 1Password). Do not send it on WhatsApp or Telegram.
+3. Fund it from the faucet, as in 2a, and set collateral.
+4. Copy its `addr_test1…` address and get its key hash:
+
+   ```powershell
+   node scripts/pkh.mjs addr_test1...
+   ```
+
+   This prints 56 hex characters. Put them in `.env` as `SLBFE_PKH=...`. The address and key hash are public, so share them with the team.
+5. The seed script (Phase 2) signs with this wallet. Each person who runs the seed puts the phrase in their own `.env` as `SLBFE_TEST_MNEMONIC="word1 word2 …"`, and only on their own laptop.
+
+**Check:** every member sees test ADA and collateral set; `SLBFE_PKH` is filled in.
+
+---
+
+## Step 3 — API keys
+
+### 3a. Blockfrost (Cardano chain data)
+
+1. Sign up at <https://blockfrost.io> (free tier: 50,000 requests a day is plenty).
+2. **Dashboard → Add project** → name `jobsafe` → network **Cardano Preprod**.
+3. Copy the **Project ID**. It starts with `preprod…`. Put it in `.env` as `BLOCKFROST_PROJECT_ID=...`.
+4. Test it (replace the ID):
+
+   ```powershell
+   curl.exe -H "project_id: preprodXXXX" https://cardano-preprod.blockfrost.io/api/v0/blocks/latest
+   ```
+
+   You should get JSON with a block `height`. A `403` means the ID is wrong or belongs to another network.
+
+### 3b. Supabase (off-chain database)
+
+1. Sign up at <https://supabase.com> → **New project** → name `jobsafe`. Pick region **Singapore** (closest to Sri Lanka) and save the database password in the password manager.
+2. When it's ready: **Project Settings → API**.
+   - **Project URL** → `.env` `SUPABASE_URL=...`
+   - **anon public** key → `.env` `SUPABASE_ANON_KEY=...`
+   - Do **not** copy the `service_role` key anywhere except, if needed later, your own `.env`.
+3. Tables are created in Phase 2 from SQL in the repo. Nothing more to do now.
+
+### 3c. Telegram bot
+
+1. In Telegram, open **@BotFather** (blue check mark) → `/newbot`.
+2. Name: `JobSafe Checker`. Username: something ending in `bot`, for example `JobSafeCheckerBot`. Pick a free one.
+3. BotFather replies with a token like `123456:ABC…` → `.env` `TELEGRAM_BOT_TOKEN=...`.
+4. Optional polish: `/setdescription` → "Forward me a foreign-job ad. I'll tell you if it's SLBFE-approved." and `/setuserpic` with the JobSafe logo.
+5. If the token ever leaks, run `/revoke` in BotFather immediately.
+
+**Check:** the Blockfrost curl returns a block; Supabase URL and key are in `.env`; the bot exists and appears in Telegram search.
+
+---
+
+## Step 4 — Midnight (Preprod)
+
+Midnight's current test networks are **Preprod** and **Preview**. We use **Preprod** to match Cardano. Tested versions as of 4 Dec 2026: Compact **0.37.0**, Midnight.js **6.0.0**, proof server **9.0.2**.
+
+1. **Start the proof server** (Docker Desktop must be running):
+
+   ```powershell
+   docker compose up -d proof-server
+   ```
+
+   Check it:
+
+   ```powershell
+   curl.exe http://localhost:6300/health
+   ```
+
+2. **Midnight wallet in Lace:** open Lace → set up the **Midnight** wallet → choose network **Preprod**.
+3. **Point Lace at the proof server:** **Settings → Midnight → Local (http://localhost:6300)**.
+4. **Get tNIGHT:** copy your **unshielded** Midnight address. It starts with `mn_addr_preprod1…`. Shielded and DUST addresses are rejected, and so are Cardano `addr_test1` addresses.
+   - Faucet: <https://midnight-tmnight-preprod.nethermind.dev/>
+   - Paste the address → captcha → **Request tokens**. You get 5,000 tNIGHT in a couple of minutes.
+5. **Start DUST (fees):** in the Midnight wallet, select **Generate tDUST** → **Review transaction** → **Confirm**. DUST then fills up over time from your NIGHT.
+6. Member B does this first, because B deploys the complaints contract. The SLBFE demo wallet also needs a Midnight wallet, since it calls `register(commitment)`.
+
+**Check:** `/health` responds; Lace shows tNIGHT, and the tDUST balance is going up.
+
+---
+
+## Done when
+
+- [ ] Every member: Lace Preprod with test ADA + collateral
+- [ ] SLBFE test wallet funded; `SLBFE_PKH` shared; phrase in the password manager
+- [ ] `BLOCKFROST_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `TELEGRAM_BOT_TOKEN` in each person's `.env`
+- [ ] Proof server healthy; Midnight wallet with tNIGHT and tDUST
+- [ ] `git status` does **not** list `.env`
+
+Sources: [Cardano faucet](https://docs.cardano.org/cardano-testnets/tools/faucet) · [Midnight: acquire tokens](https://docs.midnight.network/guides/acquire-tokens) · [Midnight toolchain](https://docs.midnight.network/guides/lace-wallet)

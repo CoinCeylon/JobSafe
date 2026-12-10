@@ -1,0 +1,521 @@
+[
+  {
+    "id": "en-01",
+    "language": "en",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd\nSLBFE Licence No: JS-LIC-1001\nHotel Room Attendants needed - Doha, Qatar\nSalary QAR 1,800/month + free food & accommodation\nJob order: JOB-2026-001\nAgency fee LKR 120,000 - paid ONLY through JobSafe escrow\nOffice: 011 000 0001\nScan the QR code to verify this job.",
+    "expected_verdict": "VERIFIED",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-001",
+      "country": "Qatar",
+      "job_title": "Hotel Room Attendant",
+      "salary": 1800,
+      "currency": "QAR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 120000,
+      "payment_method": "JobSafe escrow",
+      "language": "en",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "en-02",
+    "language": "en",
+    "source": "synthetic",
+    "text": "Caregiver jobs in JAPAN (Specified Skilled Worker)\nBlue Lotus Overseas Employment (Pvt) Ltd | SLBFE licence JS-LIC-1001\nSalary JPY 220,000 per month\nJob order JOB-2026-002\nFee LKR 200,000 via JobSafe escrow. JFT-Basic / JLPT N4 required.\nCall 011 000 0001",
+    "expected_verdict": "VERIFIED",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-002",
+      "country": "Japan",
+      "job_title": "Caregiver (SSW)",
+      "salary": 220000,
+      "currency": "JPY",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 200000,
+      "payment_method": "JobSafe escrow",
+      "language": "en",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "en-03",
+    "language": "en",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd (SLBFE Lic. JS-LIC-1001)\nWarehouse workers for Romania\nSalary EUR 750\nJob order JOB-2026-003\nFee LKR 300,000\nOffice 011 000 0001",
+    "expected_verdict": "CAUTION",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-003",
+      "country": "Romania",
+      "job_title": "Warehouse Worker",
+      "salary": 750,
+      "currency": "EUR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 300000,
+      "payment_method": null,
+      "language": "en",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "en-04",
+    "language": "en",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd - SLBFE Licence JS-LIC-1001\nQATAR hotel Room Attendants - JOB-2026-001\nSALARY QAR 2,500 !!\nFee LKR 120,000\nOffice 011 000 0001",
+    "expected_verdict": "CAUTION",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-001",
+      "country": "Qatar",
+      "job_title": "Hotel Room Attendant",
+      "salary": 2500,
+      "currency": "QAR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 120000,
+      "payment_method": null,
+      "language": "en",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "en-05",
+    "language": "en",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd (SLBFE JS-LIC-1001)\nRoom Attendant - Qatar - job order JOB-2026-001\nSalary QAR 1,800\nProcessing fee LKR 350,000\nOffice 011 000 0001",
+    "expected_verdict": "CAUTION",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-001",
+      "country": "Qatar",
+      "job_title": "Hotel Room Attendant",
+      "salary": 1800,
+      "currency": "QAR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 350000,
+      "payment_method": null,
+      "language": "en",
+      "red_flags": [
+        "fee_above_normal"
+      ]
+    }
+  },
+  {
+    "id": "en-06",
+    "language": "en",
+    "source": "synthetic",
+    "text": "Golden Gate Manpower Services\nLicence No JS-LIC-1002\nHeavy vehicle DRIVERS for Dubai, UAE\nSalary AED 2,500\nFee LKR 250,000\nCall 077 000 0003",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": "Golden Gate Manpower Services",
+      "licence_no": "JS-LIC-1002",
+      "job_order_id": null,
+      "country": "United Arab Emirates",
+      "job_title": "Heavy Vehicle Driver",
+      "salary": 2500,
+      "currency": "AED",
+      "contact_phone": "077 000 0003",
+      "fee_demanded": 250000,
+      "payment_method": null,
+      "language": "en",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "en-07",
+    "language": "en",
+    "source": "synthetic",
+    "text": "EUROPE JOBS - POLAND & CROATIA\nFactory / farm / cleaning. Salary EUR 1,500+\nNO SLBFE registration needed! Visa in 3 weeks.\nOnly 5 seats left - pay LKR 50,000 deposit TODAY to our personal account.\nWhatsApp only: 070 000 0002",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": null,
+      "licence_no": null,
+      "job_order_id": null,
+      "country": "Poland",
+      "job_title": "Factory Worker",
+      "salary": 1500,
+      "currency": "EUR",
+      "contact_phone": "070 000 0002",
+      "fee_demanded": 50000,
+      "payment_method": "personal bank account",
+      "language": "en",
+      "red_flags": [
+        "no_slbfe_registration_needed",
+        "urgent_pressure",
+        "payment_to_personal_account",
+        "whatsapp_only_contact",
+        "no_licence_number"
+      ]
+    }
+  },
+  {
+    "id": "en-08",
+    "language": "en",
+    "source": "synthetic",
+    "text": "Sunrise Global Jobs - Licence JS-LIC-9999\nFREE jobs in Israel - agriculture & caregiving\nSalary USD 1,800\nNo agency fee. Send your NIC and passport copy on WhatsApp today to reserve.\nWhatsApp 070 000 0007",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": "Sunrise Global Jobs",
+      "licence_no": "JS-LIC-9999",
+      "job_order_id": null,
+      "country": "Israel",
+      "job_title": "Agricultural Worker",
+      "salary": 1800,
+      "currency": "USD",
+      "contact_phone": "070 000 0007",
+      "fee_demanded": null,
+      "payment_method": null,
+      "language": "en",
+      "red_flags": [
+        "whatsapp_only_contact",
+        "urgent_pressure"
+      ]
+    }
+  },
+  {
+    "id": "en-09",
+    "language": "en",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd - SLBFE licence JS-LIC-1001\nHotel Room Attendants - SAUDI ARABIA (Riyadh)\nJob order JOB-2026-001\nSalary QAR 1,800\nFee LKR 120,000\nOffice 011 000 0001",
+    "expected_verdict": "CAUTION",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-001",
+      "country": "Saudi Arabia",
+      "job_title": "Hotel Room Attendant",
+      "salary": 1800,
+      "currency": "QAR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 120000,
+      "payment_method": null,
+      "language": "en",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "en-10",
+    "language": "en",
+    "source": "synthetic",
+    "text": "SLBFE NOTICE: You are selected for a job in ISRAEL. Register within 24 hours at slbfe-jobs-apply.example with your NIC number, or your place will be given to another applicant.",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": null,
+      "licence_no": null,
+      "job_order_id": null,
+      "country": "Israel",
+      "job_title": null,
+      "salary": null,
+      "currency": null,
+      "contact_phone": null,
+      "fee_demanded": null,
+      "payment_method": null,
+      "language": "en",
+      "red_flags": [
+        "urgent_pressure",
+        "no_licence_number"
+      ]
+    }
+  },
+  {
+    "id": "si-01",
+    "language": "si",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd\nශ්‍රී ලංකා විදේශ සේවා නියුක්ති කාර්යාංශ (SLBFE) බලපත්‍ර අංකය: JS-LIC-1001\nකටාර් - දෝහා හෝටල් කාමර සේවක/සේවිකා (Room Attendant) පුරප්පාඩු\nමාසික වැටුප QAR 1,800 + නවාතැන් සහ ආහාර\nරැකියා ඇණවුම් අංකය: JOB-2026-001\nඒජන්සි ගාස්තුව රු. 120,000 - JobSafe ආරක්ෂිත ගෙවීම (escrow) හරහා පමණි\nකාර්යාලය: 011 000 0001",
+    "expected_verdict": "VERIFIED",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-001",
+      "country": "Qatar",
+      "job_title": "Hotel Room Attendant",
+      "salary": 1800,
+      "currency": "QAR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 120000,
+      "payment_method": "JobSafe escrow",
+      "language": "si",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "si-02",
+    "language": "si",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd | SLBFE බලපත්‍ර අංකය JS-LIC-1001\nජපානයේ වැඩිහිටි රැකවරණ සේවක (Caregiver - SSW) රැකියා\nවැටුප මසකට JPY 220,000\nරැකියා ඇණවුම: JOB-2026-002\nගාස්තුව රු. 200,000 (JobSafe escrow හරහා)\nජපන් භාෂා පරීක්ෂණය (JFT / N4) අවශ්‍යයි\nඅමතන්න: 011 000 0001",
+    "expected_verdict": "VERIFIED",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-002",
+      "country": "Japan",
+      "job_title": "Caregiver (SSW)",
+      "salary": 220000,
+      "currency": "JPY",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 200000,
+      "payment_method": "JobSafe escrow",
+      "language": "si",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "si-03",
+    "language": "si",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd - බලපත්‍ර JS-LIC-1001\nරුමේනියාවේ ගබඩා සේවකයින් (Warehouse Workers) බඳවා ගැනේ\nවැටුප යුරෝ 750\nරැකියා ඇණවුම JOB-2026-003\nගාස්තුව රු. 300,000\nකාර්යාලය 011 000 0001",
+    "expected_verdict": "CAUTION",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-003",
+      "country": "Romania",
+      "job_title": "Warehouse Worker",
+      "salary": 750,
+      "currency": "EUR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 300000,
+      "payment_method": null,
+      "language": "si",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "si-04",
+    "language": "si",
+    "source": "synthetic",
+    "text": "ඉතාලියේ ගොවිපල රැකියා!!!\nවැටුප යුරෝ 2,000+\nSLBFE ලියාපදිංචිය අවශ්‍ය නැත!\nවීසා සති 2කින්. ඉක්මන් කරන්න - ඉතිරි ඇත්තේ ස්ථාන 10ක් පමණි!\nඅත්තිකාරම රු. 75,000 අදම පුද්ගලික ගිණුමට දමන්න.\nWhatsApp පමණක්: 070 000 0002",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": null,
+      "licence_no": null,
+      "job_order_id": null,
+      "country": "Italy",
+      "job_title": "Farm Worker",
+      "salary": 2000,
+      "currency": "EUR",
+      "contact_phone": "070 000 0002",
+      "fee_demanded": 75000,
+      "payment_method": "personal bank account",
+      "language": "si",
+      "red_flags": [
+        "no_slbfe_registration_needed",
+        "urgent_pressure",
+        "payment_to_personal_account",
+        "whatsapp_only_contact",
+        "no_licence_number"
+      ]
+    }
+  },
+  {
+    "id": "si-05",
+    "language": "si",
+    "source": "synthetic",
+    "text": "Golden Gate Manpower Services - බලපත්‍ර අංකය JS-LIC-1002\nකුවේට් ගෘහ සේවිකා රැකියා\nවැටුප KWD 120\nගාස්තු නැත! ගුවන් ටිකට් නොමිලේ.\nඅමතන්න 077 000 0003",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": "Golden Gate Manpower Services",
+      "licence_no": "JS-LIC-1002",
+      "job_order_id": null,
+      "country": "Kuwait",
+      "job_title": "Housemaid",
+      "salary": 120,
+      "currency": "KWD",
+      "contact_phone": "077 000 0003",
+      "fee_demanded": null,
+      "payment_method": null,
+      "language": "si",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "si-06",
+    "language": "si",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd - SLBFE බලපත්‍ර JS-LIC-1001\nකටාර් හෝටල් Room Attendant - JOB-2026-001\nවැටුප QAR 1,800\nලියාපදිංචි ගාස්තුව රු. 120,000 පහත පුද්ගලික ගිණුමට බැර කරන්න: ගිණුම් අංකය 0000 0000 1234\nWhatsApp පමණක්: 070 000 0004",
+    "expected_verdict": "CAUTION",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-001",
+      "country": "Qatar",
+      "job_title": "Hotel Room Attendant",
+      "salary": 1800,
+      "currency": "QAR",
+      "contact_phone": "070 000 0004",
+      "fee_demanded": 120000,
+      "payment_method": "personal bank account",
+      "language": "si",
+      "red_flags": [
+        "payment_to_personal_account",
+        "whatsapp_only_contact"
+      ]
+    }
+  },
+  {
+    "id": "si-07",
+    "language": "si",
+    "source": "synthetic",
+    "text": "කැනඩාවට වැඩ වීසා\nඕනෑම කෙනෙකුට - අධ්‍යාපන සුදුසුකම් අවශ්‍ය නැත\nවැටුප ඩොලර් 4,000\nමුළු ගාස්තුව රු. 2,000,000 - පළමු වාරිකය රු. 500,000 අදම ගෙවන්න\nකාර්යාංශ ලියාපදිංචිය අවශ්‍ය නැත\ninbox කරන්න",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": null,
+      "licence_no": null,
+      "job_order_id": null,
+      "country": "Canada",
+      "job_title": null,
+      "salary": 4000,
+      "currency": "CAD",
+      "contact_phone": null,
+      "fee_demanded": 2000000,
+      "payment_method": null,
+      "language": "si",
+      "red_flags": [
+        "no_slbfe_registration_needed",
+        "urgent_pressure",
+        "fee_above_normal",
+        "no_licence_number"
+      ]
+    }
+  },
+  {
+    "id": "ta-01",
+    "language": "ta",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd\nSLBFE உரிம எண்: JS-LIC-1001\nகத்தார் - தோஹா ஹோட்டல் அறை பணியாளர்கள் (Room Attendant) தேவை\nமாத சம்பளம் QAR 1,800 + தங்குமிடம், உணவு\nவேலை ஆணை எண்: JOB-2026-001\nமுகவர் கட்டணம் ரூ. 120,000 - JobSafe பாதுகாப்பான கட்டணம் (escrow) மூலம் மட்டும்\nஅலுவலகம்: 011 000 0001",
+    "expected_verdict": "VERIFIED",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-001",
+      "country": "Qatar",
+      "job_title": "Hotel Room Attendant",
+      "salary": 1800,
+      "currency": "QAR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 120000,
+      "payment_method": "JobSafe escrow",
+      "language": "ta",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "ta-02",
+    "language": "ta",
+    "source": "synthetic",
+    "text": "ஜப்பானில் முதியோர் பராமரிப்பாளர் (Caregiver - SSW) வேலைவாய்ப்பு\nBlue Lotus Overseas Employment (Pvt) Ltd - SLBFE உரிமம் JS-LIC-1001\nசம்பளம் மாதம் JPY 220,000\nவேலை ஆணை: JOB-2026-002\nகட்டணம் ரூ. 200,000 (JobSafe escrow மூலம்)\nதொடர்புக்கு: 011 000 0001",
+    "expected_verdict": "VERIFIED",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-002",
+      "country": "Japan",
+      "job_title": "Caregiver (SSW)",
+      "salary": 220000,
+      "currency": "JPY",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 200000,
+      "payment_method": "JobSafe escrow",
+      "language": "ta",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "ta-03",
+    "language": "ta",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd - உரிமம் JS-LIC-1001\nமலேசியா தொழிற்சாலை வேலைகள் - ஆண்/பெண்\nசம்பளம் MYR 1,700\nகட்டணம் ரூ. 180,000\nஅலுவலகம்: 011 000 0001",
+    "expected_verdict": "CAUTION",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": null,
+      "country": "Malaysia",
+      "job_title": "Factory Worker",
+      "salary": 1700,
+      "currency": "MYR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 180000,
+      "payment_method": null,
+      "language": "ta",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "ta-04",
+    "language": "ta",
+    "source": "synthetic",
+    "text": "ருமேனியா வேலை வாய்ப்பு!!!\nசம்பளம் யூரோ 1,200\nSLBFE பதிவு தேவையில்லை\nஉடனடி விசா - இன்று மட்டும் 5 இடங்கள்!\nமுற்பணம் ரூ. 50,000 தனிப்பட்ட கணக்கில் வைப்பிடவும்\nWhatsApp மட்டும்: 070 000 0005",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": null,
+      "licence_no": null,
+      "job_order_id": null,
+      "country": "Romania",
+      "job_title": null,
+      "salary": 1200,
+      "currency": "EUR",
+      "contact_phone": "070 000 0005",
+      "fee_demanded": 50000,
+      "payment_method": "personal bank account",
+      "language": "ta",
+      "red_flags": [
+        "no_slbfe_registration_needed",
+        "urgent_pressure",
+        "payment_to_personal_account",
+        "whatsapp_only_contact",
+        "no_licence_number"
+      ]
+    }
+  },
+  {
+    "id": "ta-05",
+    "language": "ta",
+    "source": "synthetic",
+    "text": "Golden Gate Manpower Services - உரிம எண் JS-LIC-1002\nதுபாய் கனரக வாகன சாரதிகள் (Heavy Vehicle Drivers) தேவை\nசம்பளம் AED 2,500\nகட்டணம் ரூ. 250,000\nதொடர்பு: 077 000 0006",
+    "expected_verdict": "HIGH_RISK",
+    "expected": {
+      "agency_name": "Golden Gate Manpower Services",
+      "licence_no": "JS-LIC-1002",
+      "job_order_id": null,
+      "country": "United Arab Emirates",
+      "job_title": "Heavy Vehicle Driver",
+      "salary": 2500,
+      "currency": "AED",
+      "contact_phone": "077 000 0006",
+      "fee_demanded": 250000,
+      "payment_method": null,
+      "language": "ta",
+      "red_flags": []
+    }
+  },
+  {
+    "id": "ta-06",
+    "language": "ta",
+    "source": "synthetic",
+    "text": "Blue Lotus Overseas Employment (Pvt) Ltd - SLBFE உரிமம் JS-LIC-1001\nகத்தார் ஹோட்டல் Room Attendant - வேலை ஆணை JOB-2026-001\nசம்பளம் QAR 1,800\nகட்டணம் ரூ. 300,000\nஅலுவலகம்: 011 000 0001",
+    "expected_verdict": "CAUTION",
+    "expected": {
+      "agency_name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "licence_no": "JS-LIC-1001",
+      "job_order_id": "JOB-2026-001",
+      "country": "Qatar",
+      "job_title": "Hotel Room Attendant",
+      "salary": 1800,
+      "currency": "QAR",
+      "contact_phone": "011 000 0001",
+      "fee_demanded": 300000,
+      "payment_method": null,
+      "language": "ta",
+      "red_flags": [
+        "fee_above_normal"
+      ]
+    }
+  }
+]

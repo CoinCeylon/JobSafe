@@ -1,0 +1,55 @@
+{
+  "_note": "Fictional demo data. Agency names and licence numbers are invented (JS-LIC-* is a JobSafe demo format, not a real SLBFE number). Shared by scripts/seed-preprod.ts (Phase 2) and ai-bot/fixtures (Phase 4).",
+  "licences": [
+    {
+      "licence_no": "JS-LIC-1001",
+      "name": "Blue Lotus Overseas Employment (Pvt) Ltd",
+      "status": "Active",
+      "valid_days": 365
+    },
+    {
+      "licence_no": "JS-LIC-1002",
+      "name": "Golden Gate Manpower Services",
+      "status": "Suspended",
+      "valid_days": 365
+    }
+  ],
+  "job_orders": [
+    {
+      "id": "JOB-2026-001",
+      "licence_no": "JS-LIC-1001",
+      "employer": "Pearl Bay Hotel, Doha",
+      "country": "Qatar",
+      "job_title": "Hotel Room Attendant",
+      "salary": 1800,
+      "currency": "QAR",
+      "fee_cap": 150000,
+      "fee_currency": "LKR",
+      "status": "Active"
+    },
+    {
+      "id": "JOB-2026-002",
+      "licence_no": "JS-LIC-1001",
+      "employer": "Sakura Care Home, Osaka",
+      "country": "Japan",
+      "job_title": "Caregiver (SSW)",
+      "salary": 220000,
+      "currency": "JPY",
+      "fee_cap": 250000,
+      "fee_currency": "LKR",
+      "status": "Active"
+    },
+    {
+      "id": "JOB-2026-003",
+      "licence_no": "JS-LIC-1001",
+      "employer": "Danube Logistics SRL, Bucharest",
+      "country": "Romania",
+      "job_title": "Warehouse Worker",
+      "salary": 750,
+      "currency": "EUR",
+      "fee_cap": 350000,
+      "fee_currency": "LKR",
+      "status": "Pending"
+    }
+  ]
+}
