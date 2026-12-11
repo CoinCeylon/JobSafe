@@ -1,0 +1,322 @@
+{
+  "preamble": {
+    "title": "jobsafe/contracts",
+    "description": "Aiken contracts for project 'jobsafe/contracts'",
+    "version": "0.0.0",
+    "plutusVersion": "v3",
+    "compiler": {
+      "name": "Aiken",
+      "version": "v1.1.24+bacbeb3"
+    },
+    "license": "Apache-2.0"
+  },
+  "validators": [
+    {
+      "title": "escrow.escrow.spend",
+      "datum": {
+        "title": "datum",
+        "schema": {
+          "$ref": "#/definitions/jobsafe~1types~1EscrowDatum"
+        }
+      },
+      "redeemer": {
+        "title": "redeemer",
+        "schema": {
+          "$ref": "#/definitions/jobsafe~1types~1EscrowRedeemer"
+        }
+      },
+      "parameters": [
+        {
+          "title": "slbfe",
+          "schema": {
+            "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+          }
+        }
+      ],
+      "compiledCode": "5905ea010100229800aba2aba1aba0aab9faab9eaab9dab9a9bae0024888888896600264653001300900198049805000cdc3a400530090024888966002600460126ea800e2653001300e00198071807800cdc3a400091119912cc004c00c0062b3001301037540150028b20228acc004c0200062b3001301037540150028b20228acc004cdc3a400800315980098081baa00a801459011456600266e1d2006001899192cc004c05800a00916404c6eb4c050004c040dd500545900e201c403880705660026002601a6ea800a2646644b300130043010375400519800980a18089baa0029180a980b000c8c8cc88cc0080080048966002003003899192cc004cdc8a441000018acc004cdc7a4410000189bad3017002802a02a899802002180d801a02a375c602a002603000280b0c8c8cc0040040108966002003003899192cc004cdc8a45000018acc004cdc7a4410000189bab3018002802a02c899802002180e001a02c375c602c002603200280b852f5bded8c0290004dd6180a180a980a980a980a980a980a980a980a98089baa0089180a980b180b000c88c8cc00400400c896600200314a115980099b8f375c603000200714a31330020023019001404c80b260206ea802e4602a602c602c602c602c602c602c00291111111194c004c048c8cc88cc008008004896600200314800226644b30013375e6044603e6ea8c088c07cdd51806980f9baa002005899b8048008006200280e8c080004cc008008c08400501e1bac301e301b3754024603a60346ea800644653001001801d20004004444b30010028800c660020073023002992cc004cdd7981198101baa3023302037540026024660446ea40152f5c1133700004601a6eacc038c080dd5000c400901e18110012006408130073756601060346ea8c020c068dd5004a444b30013010006899912cc0040162b30013375e98103d87980003007301f375401f1598009980480580e456600266e24008cc010dd61805180f9baa016375c6014603e6ea803e264660020026eb0c02cc080dd500b912cc00400629422b3001325980099baf30253022375400201315980099baf300d3022375400266e952004330240044bd7044cdc499b81006005300f3756602060446ea800629410204528204030240018a518998010011812800a03e408914a080ea294101d4528203a8a50407466e0ccdc11bad30203021302130213021301d375401a6eb4c080c084c084c084c084c084c074dd5006a41413802646464646464602a6604a604c00c6604a604c00a6604a604c0086604a604c0066604a604c0046604a604c0026604a980103d87a80003027302700130260013025001302400130230013022001301d375401b159800980a803456600200715980099baf4c103d87a80003005301d375401b1598009980380480d44cdc4800998011bac3008301d37540286eb8c020c074dd5006c52820368a50406d14a080da2b30013370e9002003456600200715980099191919912cc004c06800a264b3001301b30223754602260466ea8c098c08cdd5002c4cdc4001000c4cdc4801000a042375a604a60446ea800e2b300130150028a508a5140808100c07cdd50009bad3003302037540206044603e6ea8c088c07cdd50009800980f1baa0152302130223022302230223022302230220018acc004cc01c024dd71805980e9baa00d899b890013300237586010603a6ea8050dd71805980e9baa00d8a50406d14a080da294101b44c9660020091598009980400500dc56600266e2520000018acc004cdc4800801456600266e24004cc00cdd61804980f1baa015375c6018603c6ea803a266e24cdc0801000998019bac3009301e375402a6eb8c024c078dd5007452820388a50407114a080e2294101c45282038375a6040603a6ea805d01b2036406c301c30193754600e60326ea802116403c64660020026eb0c04cc040dd5003912cc004006298103d87a80008992cc004cdd7980a98091baa001007898021980a000a5eb82266006006602c0048080c050005012180918079baa003374a900045900c18069baa00818051baa0038b2010180480098021baa0098a4d13656400801",
+      "hash": "89b63f524841b4609c835c826abed5d8f42f22c90585b49aca12085f"
+    },
+    {
+      "title": "escrow.escrow.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "parameters": [
+        {
+          "title": "slbfe",
+          "schema": {
+            "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+          }
+        }
+      ],
+      "compiledCode": "5905ea010100229800aba2aba1aba0aab9faab9eaab9dab9a9bae0024888888896600264653001300900198049805000cdc3a400530090024888966002600460126ea800e2653001300e00198071807800cdc3a400091119912cc004c00c0062b3001301037540150028b20228acc004c0200062b3001301037540150028b20228acc004cdc3a400800315980098081baa00a801459011456600266e1d2006001899192cc004c05800a00916404c6eb4c050004c040dd500545900e201c403880705660026002601a6ea800a2646644b300130043010375400519800980a18089baa0029180a980b000c8c8cc88cc0080080048966002003003899192cc004cdc8a441000018acc004cdc7a4410000189bad3017002802a02a899802002180d801a02a375c602a002603000280b0c8c8cc0040040108966002003003899192cc004cdc8a45000018acc004cdc7a4410000189bab3018002802a02c899802002180e001a02c375c602c002603200280b852f5bded8c0290004dd6180a180a980a980a980a980a980a980a980a98089baa0089180a980b180b000c88c8cc00400400c896600200314a115980099b8f375c603000200714a31330020023019001404c80b260206ea802e4602a602c602c602c602c602c602c00291111111194c004c048c8cc88cc008008004896600200314800226644b30013375e6044603e6ea8c088c07cdd51806980f9baa002005899b8048008006200280e8c080004cc008008c08400501e1bac301e301b3754024603a60346ea800644653001001801d20004004444b30010028800c660020073023002992cc004cdd7981198101baa3023302037540026024660446ea40152f5c1133700004601a6eacc038c080dd5000c400901e18110012006408130073756601060346ea8c020c068dd5004a444b30013010006899912cc0040162b30013375e98103d87980003007301f375401f1598009980480580e456600266e24008cc010dd61805180f9baa016375c6014603e6ea803e264660020026eb0c02cc080dd500b912cc00400629422b3001325980099baf30253022375400201315980099baf300d3022375400266e952004330240044bd7044cdc499b81006005300f3756602060446ea800629410204528204030240018a518998010011812800a03e408914a080ea294101d4528203a8a50407466e0ccdc11bad30203021302130213021301d375401a6eb4c080c084c084c084c084c084c074dd5006a41413802646464646464602a6604a604c00c6604a604c00a6604a604c0086604a604c0066604a604c0046604a604c0026604a980103d87a80003027302700130260013025001302400130230013022001301d375401b159800980a803456600200715980099baf4c103d87a80003005301d375401b1598009980380480d44cdc4800998011bac3008301d37540286eb8c020c074dd5006c52820368a50406d14a080da2b30013370e9002003456600200715980099191919912cc004c06800a264b3001301b30223754602260466ea8c098c08cdd5002c4cdc4001000c4cdc4801000a042375a604a60446ea800e2b300130150028a508a5140808100c07cdd50009bad3003302037540206044603e6ea8c088c07cdd50009800980f1baa0152302130223022302230223022302230220018acc004cc01c024dd71805980e9baa00d899b890013300237586010603a6ea8050dd71805980e9baa00d8a50406d14a080da294101b44c9660020091598009980400500dc56600266e2520000018acc004cdc4800801456600266e24004cc00cdd61804980f1baa015375c6018603c6ea803a266e24cdc0801000998019bac3009301e375402a6eb8c024c078dd5007452820388a50407114a080e2294101c45282038375a6040603a6ea805d01b2036406c301c30193754600e60326ea802116403c64660020026eb0c04cc040dd5003912cc004006298103d87a80008992cc004cdd7980a98091baa001007898021980a000a5eb82266006006602c0048080c050005012180918079baa003374a900045900c18069baa00818051baa0038b2010180480098021baa0098a4d13656400801",
+      "hash": "89b63f524841b4609c835c826abed5d8f42f22c90585b49aca12085f"
+    },
+    {
+      "title": "jobsafe_tokens.jobsafe_tokens.mint",
+      "redeemer": {
+        "title": "_redeemer",
+        "schema": {
+          "$ref": "#/definitions/Data"
+        }
+      },
+      "parameters": [
+        {
+          "title": "slbfe",
+          "schema": {
+            "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+          }
+        }
+      ],
+      "compiledCode": "5897010100229800aba2aba1aab9faab9eaab9dab9a9bae002488888896600264646644b30013370e900018039baa00189991198008009bac300c300d300d300d300d300d300d300d300d300a3754601800c6eb8c028c020dd5000912cc00400629422b30013371e6eb8c03000401e2946266004004601a002804100b459006180400098041804800980400098021baa0088a4d13656400801",
+      "hash": "e066c6bda9520276cebc618decd6df908358a0bd9e33de43f71e9cc6"
+    },
+    {
+      "title": "jobsafe_tokens.jobsafe_tokens.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "parameters": [
+        {
+          "title": "slbfe",
+          "schema": {
+            "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+          }
+        }
+      ],
+      "compiledCode": "5897010100229800aba2aba1aab9faab9eaab9dab9a9bae002488888896600264646644b30013370e900018039baa00189991198008009bac300c300d300d300d300d300d300d300d300d300a3754601800c6eb8c028c020dd5000912cc00400629422b30013371e6eb8c03000401e2946266004004601a002804100b459006180400098041804800980400098021baa0088a4d13656400801",
+      "hash": "e066c6bda9520276cebc618decd6df908358a0bd9e33de43f71e9cc6"
+    },
+    {
+      "title": "registry.registry.spend",
+      "datum": {
+        "title": "datum",
+        "schema": {
+          "$ref": "#/definitions/jobsafe~1types~1RegistryDatum"
+        }
+      },
+      "redeemer": {
+        "title": "_redeemer",
+        "schema": {
+          "$ref": "#/definitions/Data"
+        }
+      },
+      "parameters": [
+        {
+          "title": "slbfe",
+          "schema": {
+            "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+          }
+        }
+      ],
+      "compiledCode": "5901dd010100229800aba2aba1aba0aab9faab9eaab9dab9a9bae0024888888896600264653001300900198049805000cc0240092225980099b8748008c020dd500144c8c96600266e1d2000300a3754601c601e0051325980099b8748000c02cdd5000c66002601e60186ea8006460206022003232330010010022259800800c52f5bded8c113233225980099b91489000028acc004cdc7a441000028800c401101044cc05000ccc0140140050101bae300f001301400230120014040911192cc004c8cc004004dd6180a180a980a980a980a980a980a980a980a98089baa0092259800800c528456600266e3cdd7180a800807c528c4cc008008c0580050102026899198008009bac3014301530153011375401244b30010018a508acc004c96600266ebcc058c04cdd5000980b18099baa30063013375400f13375e6e98c014dd5980318099baa001374c00914a08088c0540062946266004004602c00280810134528201c300137566004601e6ea8c008c03cdd5001a2c8050c8cc004004dd6180798061baa0042259800800c5300103d87a80008992cc004cdd7980898071baa001004899ba548000cc0400052f5c113300300330120024030602000280722c8048c034004c024dd50014590070c024004c010dd5004c52689b2b200401",
+      "hash": "4e27e794b94f821ac90ae9fc8901215f2d2e1064bf9916ec0ddaab30"
+    },
+    {
+      "title": "registry.registry.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "parameters": [
+        {
+          "title": "slbfe",
+          "schema": {
+            "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+          }
+        }
+      ],
+      "compiledCode": "5901dd010100229800aba2aba1aba0aab9faab9eaab9dab9a9bae0024888888896600264653001300900198049805000cc0240092225980099b8748008c020dd500144c8c96600266e1d2000300a3754601c601e0051325980099b8748000c02cdd5000c66002601e60186ea8006460206022003232330010010022259800800c52f5bded8c113233225980099b91489000028acc004cdc7a441000028800c401101044cc05000ccc0140140050101bae300f001301400230120014040911192cc004c8cc004004dd6180a180a980a980a980a980a980a980a980a98089baa0092259800800c528456600266e3cdd7180a800807c528c4cc008008c0580050102026899198008009bac3014301530153011375401244b30010018a508acc004c96600266ebcc058c04cdd5000980b18099baa30063013375400f13375e6e98c014dd5980318099baa001374c00914a08088c0540062946266004004602c00280810134528201c300137566004601e6ea8c008c03cdd5001a2c8050c8cc004004dd6180798061baa0042259800800c5300103d87a80008992cc004cdd7980898071baa001004899ba548000cc0400052f5c113300300330120024030602000280722c8048c034004c024dd50014590070c024004c010dd5004c52689b2b200401",
+      "hash": "4e27e794b94f821ac90ae9fc8901215f2d2e1064bf9916ec0ddaab30"
+    }
+  ],
+  "definitions": {
+    "ByteArray": {
+      "dataType": "bytes"
+    },
+    "Data": {
+      "title": "Data",
+      "description": "Any Plutus data."
+    },
+    "Int": {
+      "dataType": "integer"
+    },
+    "aiken/crypto/VerificationKeyHash": {
+      "title": "VerificationKeyHash",
+      "dataType": "bytes"
+    },
+    "jobsafe/types/EscrowDatum": {
+      "title": "EscrowDatum",
+      "anyOf": [
+        {
+          "title": "EscrowDatum",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "escrow_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "worker",
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            },
+            {
+              "title": "agency",
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            },
+            {
+              "title": "job_order",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "fee",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "visa_share_bps",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "stage",
+              "$ref": "#/definitions/jobsafe~1types~1Stage"
+            },
+            {
+              "title": "deadline",
+              "description": "POSIX time in milliseconds after which the worker may refund.",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "jobsafe/types/EscrowRedeemer": {
+      "title": "EscrowRedeemer",
+      "anyOf": [
+        {
+          "title": "ReleaseVisa",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "ReleaseDeparture",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        },
+        {
+          "title": "Refund",
+          "dataType": "constructor",
+          "index": 2,
+          "fields": []
+        },
+        {
+          "title": "Resolve",
+          "dataType": "constructor",
+          "index": 3,
+          "fields": [
+            {
+              "title": "to_worker",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "jobsafe/types/Kind": {
+      "title": "Kind",
+      "description": "What a registry token represents.",
+      "anyOf": [
+        {
+          "title": "Licence",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "JobOrder",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "jobsafe/types/RegistryDatum": {
+      "title": "RegistryDatum",
+      "description": "Datum held next to each licence / job-order token at the registry script.\n Job details live off-chain; `details_hash` makes tampering visible.",
+      "anyOf": [
+        {
+          "title": "RegistryDatum",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "kind",
+              "$ref": "#/definitions/jobsafe~1types~1Kind"
+            },
+            {
+              "title": "ref_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "agency_licence",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "status",
+              "$ref": "#/definitions/jobsafe~1types~1Status"
+            },
+            {
+              "title": "expires_at",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "details_hash",
+              "$ref": "#/definitions/ByteArray"
+            }
+          ]
+        }
+      ]
+    },
+    "jobsafe/types/Stage": {
+      "title": "Stage",
+      "anyOf": [
+        {
+          "title": "Funded",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "VisaIssued",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "jobsafe/types/Status": {
+      "title": "Status",
+      "anyOf": [
+        {
+          "title": "Active",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "Suspended",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        },
+        {
+          "title": "Revoked",
+          "dataType": "constructor",
+          "index": 2,
+          "fields": []
+        }
+      ]
+    }
+  }
+}

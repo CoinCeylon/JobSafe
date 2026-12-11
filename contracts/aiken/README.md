@@ -1,65 +1,44 @@
-# contracts
+# JobSafe Cardano contracts (Aiken)
 
-Write validators in the `validators` folder, and supporting functions in the `lib` folder using `.ak` as a file extension.
+Compiler `aiken v1.1.24` (pinned in the root `package.json`) · stdlib `v4.0.0` · Plutus V3.
 
-```aiken
-validator my_first_validator {
-  spend(_datum: Option<Data>, _redeemer: Data, _output_reference: Data, _context: Data) {
-    True
-  }
-}
+| Validator | Purpose | Blueprint title | Size |
+|---|---|---|---|
+| `jobsafe_tokens` | Mints licence / job-order tokens; SLBFE signature required | `jobsafe_tokens.jobsafe_tokens.mint` | 153 B |
+| `registry` | Holds each token with its status datum; only SLBFE can update; token must stay | `registry.registry.spend` | 480 B |
+| `escrow` | Agency fee: visa share → departure; refund after deadline; SLBFE dispute split | `escrow.escrow.spend` | 1,517 B |
+
+All three take one parameter, `slbfe: VerificationKeyHash`, applied off-chain (`applyParamsToScript`) with `SLBFE_PKH`. Script addresses therefore depend on the SLBFE key.
+
+## Commands (from repo root)
+
+```powershell
+pnpm contracts:check
 ```
 
-## Building
-
-```sh
-aiken build
+```powershell
+pnpm contracts:build
 ```
 
-## Configuring
+`build` writes `plutus.json`, which the backend imports.
 
-**aiken.toml**
-```toml
-[config.default]
-network_id = 41
-```
+## Escrow rules
 
-Or, alternatively, write conditional environment modules under `env`.
+| Redeemer | Who signs | Requires |
+|---|---|---|
+| `ReleaseVisa` | SLBFE | stage `Funded`; agency gets ≥ `fee × visa_share_bps / 10000`; rest goes back to the script with the same datum except `stage = VisaIssued` |
+| `ReleaseDeparture` | SLBFE | stage `VisaIssued`; agency gets everything locked |
+| `Refund` | Worker | tx validity starts **after** `deadline` (ms); worker gets everything locked |
+| `Resolve { to_worker }` | SLBFE | `0 ≤ to_worker ≤ locked`; worker gets `to_worker`, agency gets the rest |
 
-## Testing
+Every path allows only **one input from the escrow script** per transaction, whatever its stake key, to stop double satisfaction.
 
-You can write tests in any module using the `test` keyword. For example:
+## Tests
 
-```aiken
-use config
+26 tests: 20 escrow (including all 10 from the plan's table), 4 registry, 2 minting policy. Run `pnpm contracts:check`.
 
-test foo() {
-  config.network_id + 1 == 42
-}
-```
+## Known limits (accepted for the hackathon)
 
-To run all tests, simply do:
-
-```sh
-aiken check
-```
-
-To run only tests matching the string `foo`, do:
-
-```sh
-aiken check -m foo
-```
-
-## Documentation
-
-If you're writing a library, you might want to generate an HTML documentation for it.
-
-Use:
-
-```sh
-aiken docs
-```
-
-## Resources
-
-Find more on the [Aiken's user manual](https://aiken-lang.org).
+- The funding transaction is not validated on-chain (it is a plain payment to the script). The backend builds the datum; a wrong datum only puts the funder's own money at risk.
+- `visa_share_bps` and the new registry datum are not range-checked; SLBFE signs those transactions.
+- Single SLBFE key. A 2-of-3 officer multisig is roadmap phase P3.
