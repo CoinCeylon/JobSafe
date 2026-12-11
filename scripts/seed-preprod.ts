@@ -4,11 +4,11 @@
 // /api/tx/submitted), signing with accounts of the shared TEST wallet:
 //   account 0 = SLBFE · 1 = Blue Lotus (agency) · 2 = Golden Gate (agency) · 3 = demo worker
 //
-// Needs in .env: SLBFE_TEST_MNEMONIC, BLOCKFROST_PROJECT_ID, SLBFE_PKH (= account 0), BACKEND_URL.
+// Needs in .env: SLBFE_TEST_MNEMONIC, SLBFE_PKH (= account 0), BACKEND_URL. Chain data via Koios (no key).
 // Run:  pnpm dev:backend   (other terminal)   then   pnpm seed
 // Re-runnable: licences and job orders already on-chain are skipped; each run adds two fresh demo escrows.
 import { readFileSync } from "node:fs";
-import { BlockfrostProvider, MeshWallet, deserializeAddress, type UTxO } from "@meshsdk/core";
+import { BlockfrostProvider, KoiosProvider, MeshWallet, deserializeAddress, type UTxO } from "@meshsdk/core";
 
 const need = (k: string) => {
   const v = process.env[k];
@@ -16,7 +16,10 @@ const need = (k: string) => {
   return v;
 };
 const API = process.env.BACKEND_URL ?? "http://localhost:4000";
-const provider = new BlockfrostProvider(need("BLOCKFROST_PROJECT_ID"));
+const provider =
+  process.env.CHAIN_PROVIDER === "blockfrost"
+    ? new BlockfrostProvider(need("BLOCKFROST_PROJECT_ID"))
+    : new KoiosProvider("preprod", process.env.KOIOS_API_TOKEN as string);
 const words = need("SLBFE_TEST_MNEMONIC").trim().split(/\s+/);
 const seed = JSON.parse(readFileSync(new URL("./seed-data.json", import.meta.url), "utf8"));
 const scan = (h: string) => `https://preprod.cardanoscan.io/transaction/${h}`;

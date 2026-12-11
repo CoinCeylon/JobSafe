@@ -16,10 +16,11 @@ It runs on `http://localhost:4000`. With an empty `.env` it starts with an in-me
 
 | `.env` | Effect |
 |---|---|
-| `SLBFE_PKH` + `BLOCKFROST_PROJECT_ID` | Chain on: Preprod reads, transaction building |
+| `SLBFE_PKH` | Chain on: Preprod reads and transaction building via **Koios** (free, no key; `KOIOS_API_TOKEN` optional) |
+| `CHAIN_PROVIDER=blockfrost` + `BLOCKFROST_PROJECT_ID` | Use Blockfrost instead (existing accounts only) |
 | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | Persistent database (run `src/db/schema.sql` once) |
 
-Seed Preprod (needs the variables above plus `SLBFE_TEST_MNEMONIC`, with the backend running):
+Seed Preprod (needs `SLBFE_PKH` and `SLBFE_TEST_MNEMONIC`, with the backend running):
 
 ```powershell
 pnpm seed

@@ -23,7 +23,7 @@ docs                 Architecture, adoption brief, demo script
 3. `pnpm contracts:check`: Aiken tests.
 4. `pnpm test:backend`: backend tests (offline, no keys needed).
 5. `pnpm dev:backend`: API on `localhost:4000` ([endpoints](backend/README.md)).
-6. `pnpm seed`: demo licences, jobs and escrows on Preprod (needs the test wallet in `.env`).
+6. `pnpm seed`: demo licences, jobs and escrows on Preprod (needs the test wallet in `.env`; chain data via Koios, no key).
 7. `docker compose up proof-server`: Midnight proof server on `localhost:6300`.
 
 Networks: Cardano **Preprod** and Midnight **Preprod** only.
