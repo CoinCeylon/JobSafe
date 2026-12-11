@@ -90,6 +90,7 @@ export function escrowRoutes(deps: Deps) {
       deadline: b.deadline ?? deps.now() + 14 * DAY,
       stage: "Pending",
       commitment: b.commitment ?? null,
+      midnight_tx: null,
       utxo_ref: null,
       tx_hashes: [],
     };

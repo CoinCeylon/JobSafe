@@ -21,13 +21,14 @@ venv/
 dist/
 build/
 contracts/aiken/build
-contracts/midnight/managed/**/keys/
-contracts/midnight/managed/**/zkir/
+# Midnight proving keys: 54 MB, rebuilt identically by `pnpm --filter @jobsafe/midnight compact`
+contracts/midnight/src/managed/**/keys/
 .vite/
 coverage/
 
 # Midnight private state / local data
 midnight-level-db/
+.midnight/
 *.private-state*
 
 # OS / editor

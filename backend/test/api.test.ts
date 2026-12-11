@@ -182,6 +182,7 @@ describe("escrow over the API", () => {
     await act(slbfe, "POST", `/api/escrows/${escrowId}/build-departure`, {}, { kind: "escrow", id: escrowId, action: "departure" });
     const e = (await call("GET", `/api/escrows/${escrowId}`)).json;
     expect(e.stage).toBe("Departed");
+    expect(e.midnight_tx).toBeNull();
     expect(e.tx_hashes.map((t: { action: string }) => t.action)).toEqual(["fund", "visa", "departure"]);
   });
 
@@ -198,6 +199,13 @@ describe("escrow over the API", () => {
     clock += 2 * 3_600_000;
     await act(worker, "POST", `/api/escrows/${id}/build-refund`, {}, { kind: "escrow", id, action: "refund" });
     expect((await call("GET", `/api/escrows/${id}`)).json.stage).toBe("Refunded");
+  });
+
+  it("records the SLBFE Midnight registration for an escrow with a commitment", async () => {
+    const built = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, commitment: "cd".repeat(32), ...worker.body() });
+    const id = built.json.escrow_id;
+    expect((await call("POST", "/api/tx/submitted", { kind: "midnight_register", id, txHash: "midnight-tx-001" })).status).toBe(200);
+    expect((await call("GET", `/api/escrows/${id}`)).json).toMatchObject({ commitment: "cd".repeat(32), midnight_tx: "midnight-tx-001" });
   });
 
   it("agency score counts escrows and refunds", async () => {

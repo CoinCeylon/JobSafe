@@ -42,6 +42,7 @@ export type EscrowRow = {
   deadline: number;
   stage: string;
   commitment: string | null;
+  midnight_tx: string | null;
   utxo_ref: string | null;
   tx_hashes: TxEntry[];
 };

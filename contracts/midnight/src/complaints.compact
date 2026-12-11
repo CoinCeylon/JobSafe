@@ -1,0 +1,81 @@
+// JobSafe anonymous complaints (Midnight).
+//
+// Goal: a worker proves "I really paid an escrow to THIS agency" without revealing
+// which escrow or who they are, and can complain only once per agency.
+//
+//   inner      = H("jobsafe:inner", workerSecret, escrowId)       browser, at "Pay fee safely"
+//   commitment = H("jobsafe:commit", inner, agencyId)              SLBFE registers it (knows the agency)
+//   nullifier  = H("jobsafe:null", workerSecret, agencyId)         public, blocks a second complaint
+//
+// SLBFE learns `inner` (never the secret), so it cannot compute the nullifier and
+// cannot link a complaint to an escrow. The complaint reveals only: agencyId, the
+// nullifier and a past Merkle root of all registered commitments.
+
+pragma language_version 0.29;
+
+import CompactStandardLibrary;
+
+export ledger participants: HistoricMerkleTree<16, Bytes<32>>;
+export ledger used: Set<Bytes<32>>;
+export ledger complaints: Map<Bytes<32>, Counter>;
+export ledger admin: Bytes<32>;
+
+constructor(adminKey: Bytes<32>) {
+  admin = disclose(adminKey);
+}
+
+witness workerSecret(): Bytes<32>;
+witness escrowId(): Bytes<32>;
+witness adminSecret(): Bytes<32>;
+witness membershipPath(commitment: Bytes<32>): MerkleTreePath<16, Bytes<32>>;
+
+export pure circuit adminKeyOf(secret: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "jobsafe:admin"), secret]);
+}
+
+export pure circuit innerOf(sk: Bytes<32>, eid: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "jobsafe:inner"), sk, eid]);
+}
+
+export pure circuit commitmentOf(inner: Bytes<32>, agencyId: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "jobsafe:commit"), inner, agencyId]);
+}
+
+export pure circuit nullifierOf(sk: Bytes<32>, agencyId: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "jobsafe:null"), sk, agencyId]);
+}
+
+/// SLBFE only: enable anonymous complaints for one confirmed escrow with `agencyId`.
+export circuit register(inner: Bytes<32>, agencyId: Bytes<32>): [] {
+  assert(adminKeyOf(adminSecret()) == admin, "not admin");
+  assert(!participants.isFull(), "registry full");
+  participants.insert(disclose(commitmentOf(inner, agencyId)));
+}
+
+/// SLBFE only: make sure an agency shows "0 complaints" from day one.
+export circuit addAgency(agencyId: Bytes<32>): [] {
+  assert(adminKeyOf(adminSecret()) == admin, "not admin");
+  const a = disclose(agencyId);
+  if (!complaints.member(a)) {
+    complaints.insertDefault(a);
+  }
+}
+
+/// Worker: file one anonymous complaint against `agencyId`.
+export circuit fileComplaint(agencyId: Bytes<32>): [] {
+  const sk = workerSecret();
+  const c = commitmentOf(innerOf(sk, escrowId()), agencyId);
+  const path = membershipPath(c);
+  assert(path.leaf == c, "path is for another leaf");
+  assert(participants.checkRoot(disclose(merkleTreePathRoot<16, Bytes<32>>(path))), "not a participant");
+
+  const n = disclose(nullifierOf(sk, agencyId));
+  assert(!used.member(n), "already complained");
+  used.insert(n);
+
+  const a = disclose(agencyId);
+  if (!complaints.member(a)) {
+    complaints.insertDefault(a);
+  }
+  complaints.lookup(a).increment(1);
+}

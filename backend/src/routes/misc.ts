@@ -26,6 +26,8 @@ export function miscRoutes(deps: Deps) {
         z.object({ kind: z.literal("licence_status"), id: z.string(), txHash, status: z.enum(["Active", "Suspended", "Revoked"]) }),
         z.object({ kind: z.literal("job"), id: z.string(), txHash }),
         z.object({ kind: z.literal("escrow"), id: z.string(), txHash, action: z.enum(["fund", "visa", "departure", "refund", "resolve"]) }),
+        // Midnight tx ids are not Cardano hashes
+        z.object({ kind: z.literal("midnight_register"), id: z.string(), txHash: z.string().min(8).max(200) }),
       ])
       .parse(req.body);
     const at = new Date(deps.now()).toISOString();
@@ -37,6 +39,11 @@ export function miscRoutes(deps: Deps) {
     } else if (b.kind === "job") {
       if (!(await repo.get("job_orders", b.id))) throw notFound("Job order");
       await repo.update("job_orders", b.id, { status: "Active", tx_hash: b.txHash });
+    } else if (b.kind === "midnight_register") {
+      const e = await repo.get("escrows", b.id);
+      if (!e) throw notFound("Escrow");
+      if (!e.commitment) throw new HttpError(409, "Escrow has no Midnight commitment");
+      await repo.update("escrows", b.id, { midnight_tx: b.txHash });
     } else {
       const e = await repo.get("escrows", b.id);
       if (!e) throw notFound("Escrow");
