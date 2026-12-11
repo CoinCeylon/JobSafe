@@ -1009,7 +1009,100 @@ export const QrPoster = ({ id }: { id: string }) => (
 - Every action shows a pending state, then a green "Done" with the explorer link.
 - Language switch (EN / සිං / தமிழ்) on the verify page.
 
-**Done when:** each view works against the real API with Lace on Preprod.
+#### UI design plan
+
+**Who we design for:** a job seeker on a cheap Android phone, often reading Sinhala or Tamil, who has never used a crypto wallet. Also a busy SLBFE officer on a laptop, and a judge who has 10 seconds per screen.
+
+**Design principles**
+1. **Verdict first.** Every check result is one big coloured badge plus one sentence. Details come after it; hashes live only in **Advanced**.
+2. **Mobile first** for `/`, `/verify`, `/worker` (designed at 360 px, then scaled up). Laptop first for `/agency` and `/slbfe` (tables).
+3. **Plain words** in all three languages. Glossary below; never "UTxO", "datum", "redeemer" or "mint" outside Advanced.
+4. **Every action has 4 states:** idle → waiting for wallet → submitted (pending, with spinner and "can take ~20 s") → ✅ Done with explorer link. Error states say what to do next ("Switch Lace to Preprod", "You cancelled the signature. Try again").
+5. **Trust cues:** the SLBFE-signed badge, the agency licence expiry, and the complaint count are always visible together on `/verify`.
+
+**Design tokens (Tailwind theme)**
+
+| Token | Value | Use |
+|---|---|---|
+| `verified` | green-600 `#16a34a` / bg green-50 | ✅ SLBFE-approved |
+| `caution` | amber-500 `#f59e0b` / bg amber-50 | 🟡 licensed but not approved, or a mismatch |
+| `danger` | red-600 `#dc2626` / bg red-50 | ⚠️ high risk / suspended |
+| `brand` | indigo-700 `#4338ca` | buttons, links, header |
+| `ink` / `muted` | slate-900 / slate-500 | text |
+| Font | Inter + **Noto Sans Sinhala** + **Noto Sans Tamil** (Google Fonts) | Sinhala/Tamil glyphs need their own fonts |
+| Sizes | base 16 px; verdict headline 28–32 px; min tap target 44 px | readability on phones |
+
+Badges never rely on colour alone: each pairs an icon (✅ 🟡 ⚠️) with a word, so they work for colour-blind users and on bad screens. Contrast is at least WCAG AA.
+
+**Shared components**
+
+| Component | Notes |
+|---|---|
+| `AppHeader` | Logo, language switch (EN / සිං / தமிழ்), "Connect wallet" (hidden on `/verify`) |
+| `VerdictBadge` | `verified` / `caution` / `danger`; icon + title + one-line reason; full width on mobile |
+| `InfoCard` | Label/value rows (agency, licence expiry, country, salary, fee cap) |
+| `AdvancedDrawer` | Collapsed by default; tx hashes, policy id, details hash match ✓/✗, Cardanoscan links |
+| `StepTimeline` | Funded → Visa → Departed, or → Refunded; current step highlighted, dates under each step |
+| `ActionButton` | Wraps `useChainAction`; renders the 4 action states above |
+| `TxToast` | Bottom toast: pending → Done + "View on explorer" |
+| `ActionTable` | SLBFE/agency tables: status pill + one primary action per row |
+| `QrPoster` | A4 printable: QR, job title, country, salary, "Scan before you pay" in 3 languages |
+| `EmptyState` / `ErrorState` | Friendly text + next step |
+
+**Screen wireframes (low-fi)**
+
+```
+/verify/:jobId (mobile)            /worker (mobile)
+┌────────────────────────┐        ┌────────────────────────┐
+│ JobSafe      EN|සිං|தமி │        │ JobSafe   [Connect ▸] │
+├────────────────────────┤        ├────────────────────────┤
+│ ✅ SLBFE-approved job   │        │ Hotel Room Attendant  │
+│ Pay only via JobSafe   │        │ Qatar · fee LKR 120k  │
+├────────────────────────┤        │ [ Pay fee safely ]     │
+│ Hotel Room Attendant   │        ├────────────────────────┤
+│ Qatar · QAR 1,800/mo   │        │ ● Funded   12 Dec      │
+│ Fee cap LKR 150,000    │        │ ● Visa     —           │
+│ Agency: Blue Lotus     │        │ ○ Departed —           │
+│ Licence valid → Dec 27 │        │ Refund opens 20 Dec    │
+│ Complaints: 0          │        │ [ Get my money back ]  │
+├────────────────────────┤        ├────────────────────────┤
+│ [ Pay fee safely ▸ ]   │        │ Problem with agency?   │
+│ ▸ Advanced             │        │ [ Report anonymously ] │
+└────────────────────────┘        └────────────────────────┘
+
+/slbfe (laptop)
+┌───────────────────────────────────────────────────────────┐
+│ JobSafe · SLBFE officer          Lace: addr…9f ✓ Preprod  │
+│ [Licences] [Job approvals (1)] [Escrows (3)] [Midnight]   │
+├───────────────────────────────────────────────────────────┤
+│ Job       Agency        Country  Salary   Status  Action  │
+│ JOB-…003  Blue Lotus    Romania  EUR 750  Pending [Approve]│
+└───────────────────────────────────────────────────────────┘
+```
+
+`/` (landing): hero "Is this foreign job real?" + paste-a-job-ID/scan-QR box + bot link; 3 step cards (Check · Pay safely · Report safely); 3 problem numbers with sources.
+`/agency`: job order form (left) + my job orders table with status pills and "Download QR poster" (right).
+
+**Plain-word glossary (EN → used in UI)**
+
+| Technical | UI text |
+|---|---|
+| Fund escrow | Pay fee safely |
+| Refund | Get my money back |
+| ReleaseVisa / ReleaseDeparture | Record visa issued / Record departure |
+| Mint job order | Approve job |
+| Suspend licence | Suspend agency |
+| Midnight register / fileComplaint | Enable anonymous reports / Report anonymously |
+| Tx hash | Receipt number (Advanced only) |
+
+All UI strings live in `frontend/src/i18n/{en,si,ta}.json` from day one. A native speaker reviews si/ta before the demo.
+
+**Design deliverables and timing**
+1. **Sat 12 Dec AM (parallel to Phase 2–4, role D):** clickable mockups of `/verify` (all 3 verdicts), `/worker` (timeline states) and `/slbfe` (approvals tab) with fake data from `scripts/seed-data.json`. Team agrees on them before coding.
+2. **Sat PM:** implement tokens and shared components first, then pages in demo order: `/verify` → `/worker` → `/slbfe` → `/agency` → `/`.
+3. **Sun AM (Phase 6):** check at 360 px and 1280 px, in all three languages, and in Lace error cases.
+
+**Done when:** each view works against the real API with Lace on Preprod; every action shows all 4 states; `/verify` and `/worker` are usable at 360 px in EN/SI/TA.
 
 ---
 
