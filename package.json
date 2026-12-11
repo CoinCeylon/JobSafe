@@ -6,7 +6,11 @@
   "scripts": {
     "aiken": "aiken",
     "contracts:check": "cd contracts/aiken && aiken check",
-    "contracts:build": "cd contracts/aiken && aiken build"
+    "contracts:build": "cd contracts/aiken && aiken build",
+    "dev:backend": "pnpm --filter @jobsafe/backend dev",
+    "test:backend": "pnpm --filter @jobsafe/backend test",
+    "seed": "pnpm --filter @jobsafe/scripts seed",
+    "pkh": "node scripts/pkh.mjs"
   },
   "devDependencies": {
     "@aiken-lang/aiken": "1.1.24"

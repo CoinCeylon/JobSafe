@@ -18,12 +18,15 @@ docs                 Architecture, adoption brief, demo script
 
 ## Quick start (dev)
 
-1. `cp .env.example .env` and fill in values (never commit `.env`).
-2. `pnpm install` — also installs the pinned Aiken compiler (`pnpm aiken --version`).
-3. `pnpm contracts:check`
-4. `docker compose up proof-server` — Midnight proof server on `localhost:6300`.
+1. `cp .env.example .env` and fill in values (never commit `.env`). Setup steps: [docs/phase0-setup-guide.md](docs/phase0-setup-guide.md).
+2. `pnpm install`: also installs the pinned Aiken compiler (`pnpm aiken --version`).
+3. `pnpm contracts:check`: Aiken tests.
+4. `pnpm test:backend`: backend tests (offline, no keys needed).
+5. `pnpm dev:backend`: API on `localhost:4000` ([endpoints](backend/README.md)).
+6. `pnpm seed`: demo licences, jobs and escrows on Preprod (needs the test wallet in `.env`).
+7. `docker compose up proof-server`: Midnight proof server on `localhost:6300`.
 
-Networks: Cardano **Preprod** and Midnight **testnet** only.
+Networks: Cardano **Preprod** and Midnight **Preprod** only.
 
 ## License
 
