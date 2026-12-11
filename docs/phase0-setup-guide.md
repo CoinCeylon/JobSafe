@@ -68,9 +68,9 @@ This wallet plays the SLBFE officer in the demo. It signs licence and job approv
 1. Sign up at <https://supabase.com> → **New project** → name `jobsafe`. Pick region **Singapore** (closest to Sri Lanka) and save the database password in the password manager.
 2. When it's ready: **Project Settings → API**.
    - **Project URL** → `.env` `SUPABASE_URL=...`
-   - **anon public** key → `.env` `SUPABASE_ANON_KEY=...`
-   - Do **not** copy the `service_role` key anywhere except, if needed later, your own `.env`.
-3. Tables are created in Phase 2 from SQL in the repo. Nothing more to do now.
+   - **service_role** key → `.env` `SUPABASE_SERVICE_ROLE_KEY=...`. Only the backend uses it. Never put it in the frontend, chat or git.
+3. Create the tables: **SQL Editor → New query** → paste all of `backend/src/db/schema.sql` → **Run**.
+4. Without Supabase the backend still runs on an in-memory store, but its data is lost on restart.
 
 ### 3c. Telegram bot
 
@@ -80,7 +80,7 @@ This wallet plays the SLBFE officer in the demo. It signs licence and job approv
 4. Optional polish: `/setdescription` → "Forward me a foreign-job ad. I'll tell you if it's SLBFE-approved." and `/setuserpic` with the JobSafe logo.
 5. If the token ever leaks, run `/revoke` in BotFather immediately.
 
-**Check:** the Blockfrost curl returns a block; Supabase URL and key are in `.env`; the bot exists and appears in Telegram search.
+**Check:** the Blockfrost curl returns a block; Supabase URL and service_role key are in `.env` and the tables exist; the bot exists and appears in Telegram search.
 
 ---
 
@@ -116,7 +116,7 @@ Midnight's current test networks are **Preprod** and **Preview**. We use **Prepr
 
 - [ ] Every member: Lace Preprod with test ADA + collateral
 - [ ] SLBFE test wallet funded; `SLBFE_PKH` shared; phrase in the password manager
-- [ ] `BLOCKFROST_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `TELEGRAM_BOT_TOKEN` in each person's `.env`
+- [ ] `BLOCKFROST_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_BOT_TOKEN` in each person's `.env`
 - [ ] Proof server healthy; Midnight wallet with tNIGHT and tDUST
 - [ ] `git status` does **not** list `.env`
 

@@ -1,0 +1,233 @@
+// Full API flow over HTTP against a simulated Preprod: transactions are built by the
+// real endpoints, the real Aiken scripts are evaluated, signed by throwaway wallets,
+// and their outputs are "confirmed" into an offline fetcher.
+import type { AddressInfo } from "node:net";
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { MeshWallet, OfflineFetcher, resolveTxHash, type IFetcher, type UTxO } from "@meshsdk/core";
+import { deserializeTx } from "@meshsdk/core-cst";
+import { createApp } from "../src/app.js";
+import { makeScripts } from "../src/chain/scripts.js";
+import { memoryRepo } from "../src/db/memory.js";
+import { ChainNotConfigured, type Deps } from "../src/deps.js";
+
+const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+const seed = read("../../scripts/seed-data.json");
+const ads = read("../../ai-bot/fixtures/ads.json");
+const hex64 = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// ---- simulated chain ----
+const offline = new OfflineFetcher("preprod");
+const spent = new Set<string>();
+const fetcher: IFetcher = new Proxy(offline, {
+  get(target, prop, recv) {
+    if (prop === "fetchAddressUTxOs") {
+      return async (address: string, asset?: string) =>
+        (await target.fetchAddressUTxOs(address, asset)).filter((u) => !spent.has(`${u.input.txHash}#${u.input.outputIndex}`));
+    }
+    const v = Reflect.get(target, prop, recv);
+    return typeof v === "function" ? v.bind(target) : v;
+  },
+});
+
+function confirm(tx: string) {
+  const hash = resolveTxHash(tx);
+  const body = deserializeTx(tx).body();
+  for (const i of body.inputs().values()) spent.add(`${i.transactionId()}#${Number(i.index())}`);
+  const utxos: UTxO[] = body.outputs().map((o, outputIndex) => {
+    const amount = [{ unit: "lovelace", quantity: o.amount().coin().toString() }];
+    for (const [assetId, q] of o.amount().multiasset() ?? new Map()) amount.push({ unit: String(assetId), quantity: q.toString() });
+    const d = o.datum()?.asInlineData();
+    return {
+      input: { txHash: hash, outputIndex },
+      output: { address: o.address().toBech32(), amount, ...(d ? { plutusData: d.toCbor() } : {}) },
+    };
+  });
+  offline.addUTxOs(utxos);
+  return hash;
+}
+
+type Actor = { wallet: MeshWallet; address: string; body: () => object };
+async function actor(): Promise<Actor> {
+  const wallet = new MeshWallet({ networkId: 0, key: { type: "mnemonic", words: MeshWallet.brew() as string[] } });
+  await wallet.init();
+  const address = await wallet.getChangeAddress();
+  const funds: UTxO = { input: { txHash: hex64(), outputIndex: 0 }, output: { address, amount: [{ unit: "lovelace", quantity: "2000000000" }] } };
+  const collateral: UTxO = { input: { txHash: hex64(), outputIndex: 0 }, output: { address, amount: [{ unit: "lovelace", quantity: "5000000" }] } };
+  offline.addUTxOs([funds, collateral]);
+  return { wallet, address, body: () => ({ utxos: [funds], changeAddress: address, collateral }) };
+}
+
+// ---- app ----
+let clock = Date.now();
+let chainOn = true;
+let base = "";
+let close = () => {};
+let slbfe: Actor, agency1: Actor, agency2: Actor, worker: Actor;
+const repo = memoryRepo();
+
+async function call(method: string, path: string, body?: object) {
+  const res = await fetch(base + path, {
+    method,
+    headers: { "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: res.status, json: (await res.json()) as any };
+}
+
+/** Build via API → sign with the actor's wallet → confirm → report to /tx/submitted. */
+async function act(who: Actor, method: string, path: string, body: object, report: object) {
+  const r = await call(method, path, { ...body, ...who.body() });
+  expect(r.status, JSON.stringify(r.json)).toBe(200);
+  await who.wallet.signTx(r.json.unsignedTx, true);
+  const txHash = confirm(r.json.unsignedTx);
+  const s = await call("POST", "/api/tx/submitted", { ...report, txHash });
+  expect(s.status, JSON.stringify(s.json)).toBe(200);
+  return r.json;
+}
+
+beforeAll(async () => {
+  [slbfe, agency1, agency2, worker] = await Promise.all([actor(), actor(), actor(), actor()]);
+  const pkh = (await import("../src/chain/builders.js")).pkhOf(slbfe.address);
+  const deps: Deps = {
+    repo,
+    chain: () => {
+      if (!chainOn) throw new ChainNotConfigured("off");
+      return { scripts: makeScripts(pkh), fetcher };
+    },
+    now: () => clock,
+    frontendUrl: "http://localhost:5173",
+  };
+  const server = createApp(deps).listen(0);
+  await new Promise((r) => server.once("listening", r));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  close = () => server.close();
+});
+afterAll(() => close());
+
+const job1 = seed.job_orders[0];
+const tick = () => (clock += 30_000); // step past the 20 s verify cache
+
+describe("SLBFE registry", () => {
+  it("issues licences and suspends one", async () => {
+    const [l1, l2] = seed.licences;
+    await act(slbfe, "POST", "/api/licences", { licence_no: l1.licence_no, name: l1.name, address: agency1.address }, { kind: "licence", id: l1.licence_no });
+    await act(slbfe, "POST", "/api/licences", { licence_no: l2.licence_no, name: l2.name, address: agency2.address }, { kind: "licence", id: l2.licence_no });
+    await act(slbfe, "PATCH", `/api/licences/${l2.licence_no}/status`, { status: "Suspended" }, { kind: "licence_status", id: l2.licence_no, status: "Suspended" });
+    tick();
+    expect((await call("GET", `/api/verify/licence/${l1.licence_no}`)).json.status).toBe("Active");
+    expect((await call("GET", `/api/verify/licence/${l2.licence_no}`)).json.status).toBe("Suspended");
+  });
+
+  it("agency submits a job order, SLBFE approves it", async () => {
+    const { status: _s, fee_currency: _c, ...jo } = job1;
+    const created = await call("POST", "/api/job-orders", { ...jo, fee_lovelace: 10_000_000 });
+    expect(created.status).toBe(201);
+    expect(created.json.status).toBe("Pending");
+    tick();
+    expect((await call("GET", `/api/verify/job/${job1.id}`)).json.verdict).toBe("CAUTION");
+    await act(slbfe, "POST", `/api/job-orders/${job1.id}/approve`, {}, { kind: "job", id: job1.id });
+  });
+
+  it("refuses to approve a job for a suspended agency", async () => {
+    await call("POST", "/api/job-orders", { id: "JOB-GG-1", licence_no: "JS-LIC-1002", employer: "X Co", country: "UAE", job_title: "Driver", salary: 2500, currency: "AED", fee_cap: 250000 });
+    const r = await call("POST", "/api/job-orders/JOB-GG-1/approve", slbfe.body());
+    expect(r.status).toBe(409);
+  });
+});
+
+describe("public verify + bot", () => {
+  it("verify page shows ✅ with chain proof", async () => {
+    tick();
+    const v = (await call("GET", `/api/verify/job/${job1.id}`)).json;
+    expect(v.verdict).toBe("VERIFIED");
+    expect(v.advanced.source).toBe("chain");
+    expect(v.advanced.job.hashMatches).toBe(true);
+    expect(v.advanced.job.links.tx).toMatch(/^https:\/\/preprod\.cardanoscan\.io\/transaction\//);
+  });
+
+  it.each(["en-01", "si-01", "ta-01", "en-06", "en-07", "en-04"])("bot verdict for fixture %s", async (id) => {
+    const ad = ads.find((a: { id: string }) => a.id === id);
+    const r = await call("POST", "/api/bot/check", ad.expected);
+    expect(r.status).toBe(200);
+    expect(r.json.verdict).toBe(ad.expected_verdict);
+    if (ad.expected_verdict === "VERIFIED") expect(r.json.verify_url).toBe(`http://localhost:5173/verify/${job1.id}`);
+  });
+
+  it("tampered off-chain details are caught", async () => {
+    const original = (await repo.get("job_orders", job1.id))!;
+    await repo.update("job_orders", job1.id, { details_json: { ...original.details_json, salary: 9999 } });
+    tick();
+    const v = (await call("GET", `/api/verify/job/${job1.id}`)).json;
+    expect(v.verdict).toBe("CAUTION");
+    expect(v.reasons).toContain("Details do not match what SLBFE signed");
+    await repo.update("job_orders", job1.id, { details_json: original.details_json });
+    tick();
+  });
+});
+
+describe("escrow over the API", () => {
+  let escrowId = "";
+
+  it("fund → visa → departure", async () => {
+    const built = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, ...worker.body() });
+    expect(built.status, JSON.stringify(built.json)).toBe(200);
+    escrowId = built.json.escrow_id;
+    await worker.wallet.signTx(built.json.unsignedTx, false);
+    await call("POST", "/api/tx/submitted", { kind: "escrow", id: escrowId, action: "fund", txHash: confirm(built.json.unsignedTx) });
+    expect((await call("GET", `/api/escrows/${escrowId}`)).json.stage).toBe("Funded");
+
+    expect((await call("POST", `/api/escrows/${escrowId}/build-departure`, slbfe.body())).status).toBe(409);
+    await act(slbfe, "POST", `/api/escrows/${escrowId}/build-visa`, {}, { kind: "escrow", id: escrowId, action: "visa" });
+    await act(slbfe, "POST", `/api/escrows/${escrowId}/build-departure`, {}, { kind: "escrow", id: escrowId, action: "departure" });
+    const e = (await call("GET", `/api/escrows/${escrowId}`)).json;
+    expect(e.stage).toBe("Departed");
+    expect(e.tx_hashes.map((t: { action: string }) => t.action)).toEqual(["fund", "visa", "departure"]);
+  });
+
+  it("refund is refused before the deadline and works after it", async () => {
+    const built = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, deadline: clock + 3_600_000, ...worker.body() });
+    const id = built.json.escrow_id;
+    confirm(built.json.unsignedTx);
+    await call("POST", "/api/tx/submitted", { kind: "escrow", id, action: "fund", txHash: resolveTxHash(built.json.unsignedTx) });
+
+    const early = await call("POST", `/api/escrows/${id}/build-refund`, worker.body());
+    expect(early.status).toBe(400);
+    expect(early.json.error).toMatch(/Refund opens/);
+
+    clock += 2 * 3_600_000;
+    await act(worker, "POST", `/api/escrows/${id}/build-refund`, {}, { kind: "escrow", id, action: "refund" });
+    expect((await call("GET", `/api/escrows/${id}`)).json.stage).toBe("Refunded");
+  });
+
+  it("agency score counts escrows and refunds", async () => {
+    const s = (await call("GET", "/api/agencies/JS-LIC-1001/score")).json;
+    expect(s).toMatchObject({ escrows: 2, departed: 1, refunds: 1 });
+  });
+});
+
+describe("complaints and offline mode", () => {
+  it("stores a complaint and counts it on the verify page", async () => {
+    const r = await call("POST", "/api/complaints", { licence_no: "JS-LIC-1001", category: "overcharging", body: "Asked for extra cash at the office." });
+    expect(r.status).toBe(201);
+    tick();
+    expect((await call("GET", `/api/verify/job/${job1.id}`)).json.complaints).toBe(1);
+  });
+
+  it("falls back to the database when the chain is not configured", async () => {
+    chainOn = false;
+    const v = (await call("GET", `/api/verify/job/${job1.id}`)).json;
+    expect(v.advanced.source).toBe("db");
+    expect(v.verdict).toBe("VERIFIED");
+    const b = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, ...worker.body() });
+    expect(b.status).toBe(503);
+    expect(b.json.error).toMatch(/not configured/);
+    chainOn = true;
+  });
+
+  it("rejects wallets on the wrong network", async () => {
+    const r = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, ...worker.body(), changeAddress: "addr1qxyz" });
+    expect(r.status).toBe(400);
+    expect(r.json.issues.join()).toMatch(/Preprod/);
+  });
+});

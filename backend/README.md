@@ -1,0 +1,62 @@
+# JobSafe backend (Node + Express + Mesh SDK 2)
+
+Reads the chain, **builds unsigned transactions**, and stores off-chain details. It never signs: every signature happens in a browser wallet (or in the seed script with the test wallet).
+
+## Run
+
+```powershell
+pnpm install
+```
+
+```powershell
+pnpm dev:backend
+```
+
+It runs on `http://localhost:4000`. With an empty `.env` it starts with an in-memory store and the chain switched off; build and verify endpoints then return `503` or fall back to database statuses.
+
+| `.env` | Effect |
+|---|---|
+| `SLBFE_PKH` + `BLOCKFROST_PROJECT_ID` | Chain on: Preprod reads, transaction building |
+| `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | Persistent database (run `src/db/schema.sql` once) |
+
+Seed Preprod (needs the variables above plus `SLBFE_TEST_MNEMONIC`, with the backend running):
+
+```powershell
+pnpm seed
+```
+
+## Tests
+
+```powershell
+pnpm test:backend
+```
+
+58 tests, fully offline. The real Aiken scripts from `contracts/aiken/plutus.json` are evaluated locally by Mesh (Scalus), using throwaway in-memory wallets:
+- `chain.test.ts`: every transaction builder, plus script rejections (departure before visa, wrong SLBFE key).
+- `api.test.ts`: the full HTTP flow on a simulated chain: licences → suspend → job approval → verify → bot → fund → visa → departure → refund → tamper detection → complaints → offline fallback.
+- `verdict.test.ts`: all 23 AI fixtures get their expected verdict; details-hash stability.
+
+## Endpoints
+
+Build endpoints take the wallet state in the body: `{ utxos, changeAddress, collateral }` (from CIP-30). They return `{ unsignedTx }`. After signing and submitting, the frontend calls `POST /api/tx/submitted`.
+
+| Method | Endpoint | Who | Returns |
+|---|---|---|---|
+| GET | `/api/licences` | SLBFE | agencies |
+| POST | `/api/licences` | SLBFE | unsigned mint tx (`licence_no, name, address, valid_days?`) |
+| PATCH | `/api/licences/:no/status` | SLBFE | unsigned registry update tx (`status`) |
+| GET | `/api/job-orders?licence_no=&status=` | Agency / SLBFE | job orders |
+| POST | `/api/job-orders` | Agency | job order (Pending) |
+| POST | `/api/job-orders/:id/approve` | SLBFE | unsigned mint tx |
+| GET | `/api/verify/job/:id` | Public | verdict, reasons, job, licence, complaints, `advanced` (chain proof + Cardanoscan links) |
+| GET | `/api/verify/licence/:no` | Public | licence status from chain |
+| GET | `/api/escrows?worker_pkh=&job_order_id=` · `/api/escrows/:id` | Worker / SLBFE | escrows, tx history, `refund_opens_at` |
+| POST | `/api/escrows/build-fund` | Worker | unsigned fund tx + `escrow_id` (`job_order_id, commitment?, deadline?`) |
+| POST | `/api/escrows/:id/build-visa` · `build-departure` · `build-resolve` | SLBFE | unsigned tx |
+| POST | `/api/escrows/:id/build-refund` | Worker | unsigned tx (after deadline) |
+| POST | `/api/tx/submitted` | Frontend | records `{kind, id, txHash, action/status}` |
+| POST | `/api/complaints` | Worker | stored complaint + new count |
+| GET | `/api/agencies/:no/score` | Public | complaints, escrows, departures, refunds |
+| POST | `/api/bot/check` | AI service | verdict + reasons + verify link |
+
+**Source of truth:** statuses come from the chain (registry datum, escrow datum). The database holds job details and a cache. `/verify` recomputes the details hash from the database and compares it with the hash SLBFE signed, so any edit shows up as "Tampered".

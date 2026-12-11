@@ -5,3 +5,7 @@ packages:
   - contracts/midnight
 allowBuilds:
   '@aiken-lang/aiken': true
+  chacha-native: false
+  esbuild: true
+overrides:
+  '@types/node': 24.19.4

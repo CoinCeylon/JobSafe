@@ -1,0 +1,17 @@
+{
+  "name": "@jobsafe/scripts",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "seed": "tsx --env-file-if-exists=../.env seed-preprod.ts"
+  },
+  "dependencies": {
+    "@meshsdk/core": "2.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

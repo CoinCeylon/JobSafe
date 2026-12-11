@@ -10,7 +10,7 @@ Tick these yourself; they need your own accounts. Step-by-step instructions: [ph
 | 4 | Blockfrost: create a **Preprod** project → `BLOCKFROST_PROJECT_ID` | One member | ☐ |
 | 5 | `pnpm install` then `pnpm aiken --version` | A | ☑ (lead machine) |
 | 6 | Midnight: Lace Midnight wallet on **Preprod**, tNIGHT from the faucet, Generate tDUST; `docker compose up proof-server` | B | ☐ |
-| 7 | Supabase: new project → `SUPABASE_URL`, `SUPABASE_ANON_KEY` (tables come in Phase 2) | B | ☐ |
+| 7 | Supabase: new project → `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; run `backend/src/db/schema.sql` | B | ☐ |
 | 8 | Telegram: create bot with @BotFather → `TELEGRAM_BOT_TOKEN` | C | ☐ |
 | 9 | 23 synthetic ads done (`ai-bot/fixtures/ads.json`). Still to do: native-speaker check of si/ta text, and real ads (anonymised) in `ai-bot/fixtures/raw/` | C | ◐ |
 | 10 | Send the survey ([draft](survey.md)) and message 2 licensed agencies ([draft](agency-pilot-message.md)) | All | ☐ |
