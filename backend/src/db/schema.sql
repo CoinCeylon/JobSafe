@@ -55,6 +55,11 @@ create table if not exists bot_checks (
   created_at timestamptz default now()
 );
 
+-- The Data API does not expose new tables automatically: grant the backend's
+-- service_role only. anon/authenticated get nothing; RLS stays on.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+
 alter table agencies enable row level security;
 alter table job_orders enable row level security;
 alter table escrows enable row level security;

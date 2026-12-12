@@ -50,18 +50,17 @@ This wallet plays the SLBFE officer in the demo. It signs licence and job approv
 
 ## Step 3 — API keys
 
-### 3a. Blockfrost (Cardano chain data)
+### 3a. Cardano chain data: Koios (nothing to sign up for)
 
-1. Sign up at <https://blockfrost.io> (free tier: 50,000 requests a day is plenty).
-2. **Dashboard → Add project** → name `jobsafe` → network **Cardano Preprod**.
-3. Copy the **Project ID**. It starts with `preprod…`. Put it in `.env` as `BLOCKFROST_PROJECT_ID=...`.
-4. Test it (replace the ID):
+Blockfrost stopped accepting new accounts, and its Preprod API ends on 30 Dec 2026, so JobSafe uses **Koios**. Koios is free and needs no key. `.env` already has `CHAIN_PROVIDER=koios`.
 
-   ```powershell
-   curl.exe -H "project_id: preprodXXXX" https://cardano-preprod.blockfrost.io/api/v0/blocks/latest
-   ```
+Check it works:
 
-   You should get JSON with a block `height`. A `403` means the ID is wrong or belongs to another network.
+```powershell
+curl.exe https://preprod.koios.rest/api/v1/tip
+```
+
+You should get JSON with a `block_height`. If we ever hit rate limits, get a free token at <https://koios.rest> and put it in `.env` as `KOIOS_API_TOKEN=...`.
 
 ### 3b. Supabase (off-chain database)
 
@@ -80,7 +79,7 @@ This wallet plays the SLBFE officer in the demo. It signs licence and job approv
 4. Optional polish: `/setdescription` → "Forward me a foreign-job ad. I'll tell you if it's SLBFE-approved." and `/setuserpic` with the JobSafe logo.
 5. If the token ever leaks, run `/revoke` in BotFather immediately.
 
-**Check:** the Blockfrost curl returns a block; Supabase URL and service_role key are in `.env` and the tables exist; the bot exists and appears in Telegram search.
+**Check:** the Koios curl returns a block; Supabase URL and service_role key are in `.env` and the tables exist; the bot exists and appears in Telegram search.
 
 ---
 
@@ -116,7 +115,7 @@ Midnight's current test networks are **Preprod** and **Preview**. We use **Prepr
 
 - [ ] Every member: Lace Preprod with test ADA + collateral
 - [ ] SLBFE test wallet funded; `SLBFE_PKH` shared; phrase in the password manager
-- [ ] `BLOCKFROST_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_BOT_TOKEN` in each person's `.env`
+- [ ] `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_BOT_TOKEN` in each person's `.env`
 - [ ] Proof server healthy; Midnight wallet with tNIGHT and tDUST
 - [ ] `git status` does **not** list `.env`
 

@@ -7,6 +7,8 @@ const optional = <T extends z.ZodType>(s: T) =>
 const schema = z.object({
   NETWORK: z.literal("preprod").default("preprod"),
   PORT: z.coerce.number().default(4000),
+  CHAIN_PROVIDER: optional(z.enum(["koios", "blockfrost"])),
+  KOIOS_API_TOKEN: optional(z.string()),
   BLOCKFROST_PROJECT_ID: optional(z.string().startsWith("preprod")),
   SLBFE_PKH: optional(hex56),
   SUPABASE_URL: optional(z.url()),

@@ -69,3 +69,10 @@ Main decisions for JobSafe, newest at the bottom of each phase. Each entry: what
 | D3.10 | Backend: `escrows.commitment` now stores **`inner`**; added `escrows.midnight_tx` and `/api/tx/submitted` kind `midnight_register`, so the SLBFE portal can list escrows still to register. | Phase 5 needs it to drive the "Midnight registrations" tab. | Track it in the frontend only. |
 | D3.11 | Known limit: the worker's complaint transaction pays DUST from their own Midnight wallet; fee-payer privacy depends on Midnight's shielded DUST, not on our contract. | Out of scope for the hackathon; stated openly. | Relayer that pays fees. |
 
+## Fixes between phases
+
+| # | Decision | Why | Alternative not taken |
+|---|---|---|---|
+| F1 | **Koios replaces Blockfrost** as the Cardano Preprod data provider (`CHAIN_PROVIDER=koios`, default; Mesh `KoiosProvider`; optional `KOIOS_API_TOKEN`). Blockfrost stays selectable for existing accounts. | Found during setup (11 Dec): Blockfrost no longer accepts new accounts and its Preprod API ends 30 Dec 2026. Koios is free, needs no sign-up, and passed a live check on Preprod (protocol params, latest block, address UTxOs). | Maestro or another provider that needs a sign-up. |
+| F2 | `schema.sql` **grants table access to `service_role` only**. The Supabase project was created with "Grant API access to new tables" **off** and "RLS on new tables" **on**. | New Supabase projects don't expose tables to the Data API automatically; only the backend's server key needs access. | Auto-grant to anon/authenticated. |
+

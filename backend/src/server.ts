@@ -1,6 +1,6 @@
-import { BlockfrostProvider } from "@meshsdk/core";
 import { createApp } from "./app.js";
 import type { ChainCtx } from "./chain/builders.js";
+import { makeProvider } from "./chain/provider.js";
 import { makeScripts } from "./chain/scripts.js";
 import { memoryRepo } from "./db/memory.js";
 import { supabaseRepo } from "./db/supabase.js";
@@ -16,20 +16,23 @@ const repo = useSupabase ? supabaseRepo(env.SUPABASE_URL!, env.SUPABASE_SERVICE_
 let chainCtx: ChainCtx | null = null;
 const chain = (): ChainCtx => {
   if (chainCtx) return chainCtx;
-  if (!env.SLBFE_PKH || !env.BLOCKFROST_PROJECT_ID) {
-    throw new ChainNotConfigured("Set SLBFE_PKH and BLOCKFROST_PROJECT_ID in .env");
-  }
-  chainCtx = { scripts: makeScripts(env.SLBFE_PKH), fetcher: new BlockfrostProvider(env.BLOCKFROST_PROJECT_ID) };
+  if (!env.SLBFE_PKH) throw new ChainNotConfigured("Set SLBFE_PKH in .env");
+  const fetcher = makeProvider({
+    provider: env.CHAIN_PROVIDER,
+    koiosToken: env.KOIOS_API_TOKEN,
+    blockfrostProjectId: env.BLOCKFROST_PROJECT_ID,
+  });
+  chainCtx = { scripts: makeScripts(env.SLBFE_PKH), fetcher };
   return chainCtx;
 };
 
 const app = createApp({ repo, chain, now: Date.now, frontendUrl: env.VITE_FRONTEND_URL });
 
 app.listen(env.PORT, () => {
-  let chainInfo = "chain: OFF (set SLBFE_PKH + BLOCKFROST_PROJECT_ID)";
+  let chainInfo = "chain: OFF (set SLBFE_PKH)";
   try {
     const s = chain().scripts;
-    chainInfo = `chain: Preprod\n  escrow   ${s.escrow.address}\n  registry ${s.registry.address}\n  policy   ${s.tokens.hash}`;
+    chainInfo = `chain: Preprod via ${env.CHAIN_PROVIDER ?? (env.BLOCKFROST_PROJECT_ID ? "blockfrost" : "koios")}\n  escrow   ${s.escrow.address}\n  registry ${s.registry.address}\n  policy   ${s.tokens.hash}`;
   } catch {}
   console.log(`JobSafe API on http://localhost:${env.PORT}  db: ${useSupabase ? "supabase" : "memory"}\n${chainInfo}`);
 });
