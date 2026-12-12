@@ -24,7 +24,8 @@ docs                 Architecture, adoption brief, demo script
 4. `pnpm test:backend`: backend tests (offline, no keys needed).
 5. `pnpm dev:backend`: API on `localhost:4000` ([endpoints](backend/README.md)).
 6. `pnpm seed`: demo licences, jobs and escrows on Preprod (needs the test wallet in `.env`).
-7. `docker compose up proof-server`: Midnight proof server on `localhost:6300`.
+7. `docker compose up -d proof-server`: Midnight proof server on `localhost:6300`.
+8. `pnpm --filter @jobsafe/midnight test`: Midnight complaints contract tests ([details](contracts/midnight/README.md)).
 
 Networks: Cardano **Preprod** and Midnight **Preprod** only.
 

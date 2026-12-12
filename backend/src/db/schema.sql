@@ -36,7 +36,8 @@ create table if not exists escrows (
   agency_pkh text,
   fee bigint, visa_share_bps int, deadline bigint,
   stage text default 'Pending',          -- Pending → Funded → VisaIssued → Departed | Refunded | Resolved
-  commitment text,                       -- Midnight commitment (never the secret)
+  commitment text,                       -- Midnight `inner` = H(secret, escrowId); never the secret itself
+  midnight_tx text,                      -- SLBFE register(inner, agencyId) tx on Midnight
   utxo_ref text,
   tx_hashes jsonb default '[]'
 );
