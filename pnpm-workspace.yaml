@@ -6,6 +6,11 @@ packages:
 allowBuilds:
   '@aiken-lang/aiken': true
   chacha-native: false
+  classic-level: true
+  cpu-features: false
   esbuild: true
+  msgpackr-extract: false
+  protobufjs: false
+  ssh2: false
 overrides:
   '@types/node': 24.19.4

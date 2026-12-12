@@ -1,0 +1,25 @@
+name: Midnight contract
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["contracts/midnight/**", "pnpm-lock.yaml", ".github/workflows/midnight.yml"]
+  pull_request:
+    paths: ["contracts/midnight/**", "pnpm-lock.yaml", ".github/workflows/midnight.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Recompile and fail if the committed generated code is stale.
+      - run: pnpm --filter @jobsafe/midnight compact
+      - run: git diff --exit-code -- contracts/midnight/src/managed
+      - run: pnpm --filter @jobsafe/midnight typecheck
+      - run: pnpm --filter @jobsafe/midnight test
