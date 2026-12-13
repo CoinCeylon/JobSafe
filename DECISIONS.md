@@ -127,3 +127,17 @@ Main decisions for JobSafe, newest at the bottom of each phase. Each entry: what
 | D7.2 | Collateral is asked for in the **CIP-30 encoding**, then without an amount, then found as a plain 5 ADA coin. | Lace refuses a plain number; wallets differ. Found in the first test with the real Lace. | Support Lace only. |
 | D7.4 | **Nobody has to set collateral by hand.** If the wallet offers none, a normal coin is used, with at most 5 ADA at stake; the transaction returns the rest. | Lace could not set it for a wallet with one big coin, and a job seeker should never see the word. Confirmed on Preprod. | Explain the Lace menu. |
 | D7.3 | The payment page has a **test option: a deadline that has already passed**. | Anyone can try the refund in a minute instead of waiting 14 days. It must go before real use. | Seeded payments only (they belong to the test wallet). |
+
+## New look, sign-in and activity log (Mon 14 Dec 2026)
+
+| # | Decision | Why | Alternative not taken |
+|---|---|---|---|
+| D7.5 | **New design for the whole web app**, approved first as a mock-up: dark green, ochre and white, Public Sans, Lucide icons, no emojis. The line pattern is our own drawing, like on a permit, not a copy of an official seal. Tailwind knows only these colours. | The old look was not good enough for a government service. | Polish the old pages. |
+| D7.6 | **Officers and agencies sign in with their wallet** (they sign a one-time message). Job seekers need no account. | No passwords to steal, and the same key already signs on-chain. | Username and password; national digital ID (needs government access). |
+| D7.7 | The signing key is **compared with the address ourselves**, not only by the library. | The library accepts the address's stake key too, so a made-up address with SLBFE's payment key would have opened the officer desk. | Trust the library's answer. |
+| D7.8 | Sessions are **signed cookies for 8 hours**, with no session table. `SESSION_SECRET` is optional. | Nothing new to store; works on a fresh clone. | Sessions in the database (needed later to end one session early). |
+| D7.9 | SLBFE can **reject a job with a reason**, stored off-chain. | An unsigned job is already "not approved" on-chain, so a transaction would only cost money. | A "Rejected" token. |
+| D7.10 | **Activity log with a hash chain**: each line carries the hash of the one before, and the database role can't change lines. The public sees SLBFE's on-chain decisions on `/record`. | A government system must be able to show who decided what. | A plain log table. |
+| D7.11 | The server records a step only for a **transaction it built itself**, and a refund only when the money has left the contract. | Before, anybody could tell the server that a payment was refunded. | Trust the browser. |
+| D7.12 | Without keys (fresh clone), the desks open with **one click as a sample officer or agency**. It is off as soon as `SLBFE_PKH` is set. | Judges can look around without a wallet. | Screenshots only. |
+| D7.13 | **Two officers signing together** and a key for each officer stay on the roadmap. | It changes the Cardano contracts, which is too risky on submission day. | Rush it in. |

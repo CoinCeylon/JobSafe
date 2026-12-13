@@ -18,12 +18,13 @@ Record the screen first, without talking. Record the voice after. Then cut out t
 
 2. Screen at 1920×1080. Browser zoom 125%. Close other tabs and turn on Do Not Disturb.
 3. Open Telegram Desktop with the JobSafe bot.
-4. Use **two addresses of the same app**, so Lace remembers a different wallet for each:
+4. Use **two addresses of the same app**, so Lace remembers a different wallet for each. Sign in as SLBFE before you record, or record it once as a short scene:
 
    | Tab | Address | Wallet in Lace |
    |---|---|---|
    | SLBFE officer | <http://localhost:5173/slbfe> | `JobSafe SLBFE (test)`, Cardano #1 |
    | Worker | <http://127.0.0.1:5173/verify/JOB-2026-001> | Lace Wallet #0, Cardano #0 |
+
 5. Make the payment for the refund scene: in the worker tab press **Pay fee safely**, tick **Test network only: use a deadline that has already passed**, and pay. Its **Get my money back** button is then ready.
 6. **Never record** the recovery phrase, the Lace password, `.env` or the admin key.
 
@@ -50,14 +51,14 @@ Hotel Room Attendant, Qatar. Salary QAR 1800 per month.
 | Time | On screen | Say |
 |---|---|---|
 | **0:00** Problem | The numbers from the README. Then the fake ad, large | "This job ad is fake. In Sri Lanka, complaints against licensed foreign job agencies went from nineteen hundred in 2023 to almost thirty-five hundred in 2025. And SLBFE says most foreign job ads on social media are fake. Workers pay first, and some never leave. JobSafe is our answer." |
-| **0:22** Fake ad | Send the fake ad to the bot. The ⚠️ reply appears. Zoom in on the reasons | "Anyone can forward an ad to our Telegram bot, as text or a screenshot, in Sinhala, Tamil or English. AI reads the ad. But the AI does not decide. We check the official registry. This agency has no licence, so the answer is: high risk, do not pay." |
-| **0:48** Real ad | Send the real ad. The ✅ reply. Click the link to the verify page. Change the language to සිං and back | "This one is real. The agency is licensed, and SLBFE signed this exact job: the country, the salary and the highest fee. The same page opens from a QR code on the poster, with no wallet and no app." |
+| **0:22** Fake ad | Send the fake ad to the bot. The "high risk" reply appears. Zoom in on the reasons | "Anyone can forward an ad to our Telegram bot, as text or a screenshot, in Sinhala, Tamil or English. AI reads the ad. But the AI does not decide. We check the official registry. This agency has no licence, so the answer is: high risk, do not pay." |
+| **0:48** Real ad | Send the real ad. The "approved" reply. Click the link to the verify page. Type 250000 in **How much did they ask you to pay?** Change the language to සිං and back | "This one is real. The agency is licensed, and SLBFE signed this exact job: the country, the salary and the highest fee. The same page opens from a QR code on the poster, with no wallet and no app." |
 | **1:10** Proof | Open **Advanced**. Click the transaction. Show Cardanoscan for 3 seconds | "Scammers already copy SLBFE's website. They can't copy this. The approval is a signature on Cardano, so you don't have to trust our website either." |
-| **1:25** Pay safely | As the worker: **Pay fee safely**, confirm in Lace. The timeline shows **Fee locked** | "Now the fee. The worker does not hand it to the agency. It is locked in a contract." |
-| **1:42** Visa and departure | As SLBFE, **Fee payments**: **Record visa issued**, then **Record departure**. Show the worker's timeline | "When the visa is issued, the agency gets thirty percent. When the worker leaves the country, it gets the rest. Honest agencies get paid. Scammers get nothing." |
-| **2:05** Refund | As the worker, on the payment past its deadline: **Get my money back**. Show **Refunded** | "And if the worker never leaves? After the deadline they press one button and take the money back. They don't ask the agency, and they don't ask us." |
+| **1:25** Pay safely | As the worker: **Pay fee safely**, confirm in Lace. The plane stands at **Fee locked** | "Now the fee. The worker does not hand it to the agency. It is locked in a contract." |
+| **1:42** Visa and departure | SLBFE officer: **Sign in** with the wallet, then **Fee payments**: **Record visa issued**, then **Record departure**. Show the worker's page: the plane moves | "The officer signs in with a wallet. No password. When the visa is issued, the agency gets thirty percent. When the worker leaves the country, it gets the rest. Honest agencies get paid. Scammers get nothing." |
+| **2:05** Refund | As the worker, on the payment past its deadline: **Get my money back**. Show **Money returned** | "And if the worker never leaves? After the deadline they press one button and take the money back. They don't ask the agency, and they don't ask us." |
 | **2:25** Report | As the worker: **Report this agency anonymously**. The count becomes 1. Try again: "You have already reported this agency" | "Many people are too afraid to complain. With Midnight, a worker can prove they really paid this agency without showing who they are. Not to the agency, not to SLBFE, not to us. One real worker, one report. A second try is refused." |
-| **2:50** Suspend | As SLBFE: **Suspend agency**. Refresh the verify page: ⚠️ | "When SLBFE suspends an agency, every one of its ads turns red at once." |
+| **2:50** Suspend | As SLBFE, **Licences**: **Suspend agency**. Refresh the verify page: red. Then **Activity log** for 3 seconds | "When SLBFE suspends an agency, every one of its ads turns red at once. And every decision is written down: who, when, and the proof on Cardano." |
 | **3:02** Close | The README table "Who it is for", then the logo and the GitHub link | "Job seekers use it free. Agencies pay a small fee for a badge that scammers can't fake. We start with a few volunteer agencies, then one country with SLBFE. JobSafe. Check before you pay." |
 
 ## If Midnight is not ready on Preprod
@@ -75,7 +76,7 @@ Or skip the scene, and say the same thing in one sentence over the report form.
 3. Upload to YouTube as **Unlisted**. Open the link in a private window to test it.
 4. Put the link in the README in place of `VIDEO_LINK_HERE`, through a pull request, **before 12:00 noon**.
 
-After the suspend scene, press **Lift suspension**, or the demo job will stay ⚠️ for the judges.
+After the suspend scene, press **Lift suspension**, or the demo job will stay red for the judges.
 
 ## Live pitch (finale)
 

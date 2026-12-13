@@ -33,7 +33,7 @@ Job seekers never pay for checking, refunds or reports.
 |---|---|---|---|
 | Hackathon | Dec 2026 | Show that it works | This repository, on test networks |
 | Agency pilot | Jan–Mar 2027 | First real users | 3–5 licensed agencies, wallet without a recovery phrase, WhatsApp bot, data protection review, payment partner for rupees |
-| SLBFE pilot | Apr–Sep 2027 | Official signatures | One destination country, 2-of-3 officers sign together, departure records from SLBFE systems, security audit |
+| SLBFE pilot | Apr–Sep 2027 | Official signatures | One destination country, a key for each officer and 2-of-3 signing together, sign-in with the national digital ID, departure records from SLBFE systems, security audit |
 | Wider use | Late 2027 onwards | Normal practice | Check at licence renewal, paid checks for banks and employers, other countries that send workers |
 
 Agency licences are renewed every year ([SLBFE](https://www.slbfe.lk/?p=965)), which gives a natural moment to bring agencies in.

@@ -7,7 +7,7 @@ How JobSafe works inside. Every choice and its reason is in [DECISIONS.md](../DE
 | Part | Built with | Job |
 |---|---|---|
 | `frontend` | React, Vite, Tailwind | Pages for job seekers (3 languages), agencies and SLBFE. Asks the wallet to sign |
-| `backend` | Node, TypeScript, Mesh | Prepares unsigned transactions, reads the chain, decides ✅ 🟡 ⚠️. Holds no wallet keys |
+| `backend` | Node, TypeScript, Mesh | Prepares unsigned transactions, reads the chain, decides the verdict, checks sign-ins, keeps the activity log. Holds no wallet keys |
 | `ai-bot` | Python, FastAPI | Telegram bot. The AI turns an ad into fields; the backend decides |
 | `contracts/aiken` | Aiken, Plutus V3 | Licence and job tokens, registry, fee escrow |
 | `contracts/midnight` | Compact | Anonymous reports |
@@ -22,15 +22,16 @@ sequenceDiagram
   participant SL as SLBFE wallet
   participant CH as Cardano
   Ag->>App: Sends job (employer, country, salary, highest fee)
-  SL->>App: Presses "Approve job"
+  SL->>App: Signs in, opens "Review", presses "Approve and sign"
   App-->>SL: Unsigned transaction
   SL->>CH: Signs: one token for this job, placed in the registry
   App-->>Ag: QR poster
 ```
 
+- SLBFE can also **reject** a job with a reason. The agency sees the reason. Nothing is written on-chain, because a job without SLBFE's signature is already "not approved".
 - Each licence and each job is **one token**. Only SLBFE's key can create it.
 - The token sits in the **registry contract** with its status: Active, Suspended or Revoked. Only SLBFE can change the status, and the token can never leave the registry.
-- The record holds a **hash of the job details**. If someone changes the salary in our database, the hash no longer matches and the page stops showing ✅.
+- The record holds a **hash of the job details**. If someone changes the salary in our database, the hash no longer matches and the page stops showing "Approved".
 
 ## 2. Paying the fee
 
@@ -101,6 +102,38 @@ sequenceDiagram
 - **One report per worker and agency.** The proof includes a one-time code that is always the same for this worker and agency. A second try is refused.
 - Lace makes the proof and pays the Midnight fee. It also gives the app its connection to Midnight.
 
+## 5. Signing in, and who may do what
+
+```mermaid
+sequenceDiagram
+  participant P as Officer or agency
+  participant W as Their wallet
+  participant BE as Backend
+  P->>BE: My address
+  BE-->>P: A message with a one-time code (5 minutes)
+  P->>W: Sign this text
+  W-->>P: Signature (free, nothing goes on-chain)
+  P->>BE: Signature
+  BE->>BE: Right key? Is it SLBFE's key, or an agency's payout key?
+  BE-->>P: Session cookie for 8 hours
+```
+
+| | Everybody | Worker's wallet | Agency | SLBFE officer |
+|---|---|---|---|---|
+| Check a job, public record | yes | yes | yes | yes |
+| Pay, take the money back | | own payments | | |
+| Send a job order | | | in its own name only | |
+| See payments | | own | for its own jobs | all |
+| Approve, reject, suspend, record, settle | | | | yes |
+| Activity log | SLBFE's decisions that are on-chain | | its own lines | all |
+
+- **A session is not enough.** Approvals and payouts also need the same wallet's signature, and the Cardano contract checks it. A stolen cookie can't move money or approve a job.
+- The server checks that the signing key is the one in the address. The library we use also accepts the address's *stake* key, and anyone can join their own stake key to somebody else's payment key. There is a test for that trick (`backend/test/api.test.ts`).
+- The cookie can't be read by page scripts (`HttpOnly`) and isn't sent from other sites (`SameSite=Strict`).
+- The server believes "I sent this transaction" only for a transaction it built itself, for that record and that step. A refund counts only when the money has left the contract.
+
+**Activity log.** Each line holds who, when, what, the record, a note and the transaction, plus the hash of the line before. The officer desk checks the whole chain each time it opens. The database role may add and read lines, not change them. Officers can save the log as a CSV file for an auditor.
+
 ## What we trust, and known limits
 
 | Limit | Effect | Plan |
@@ -109,9 +142,10 @@ sequenceDiagram
 | SLBFE says when a visa or departure happened | A false entry would pay the agency too early. The entry is public | Link to SLBFE's departure records |
 | Few payments to an agency | If only one worker paid, a report can only be from them | Allow reports only after enough payments |
 | Report text | A worker could write something that identifies them. The form warns about it | Check the text before saving |
-| The server can't look up Midnight | It can't check a report's transaction id itself. SLBFE compares the counts with Midnight's own counter. The ✅ or ⚠️ never uses this count | Own Midnight indexer |
+| The server can't look up Midnight | It can't check a report's transaction id itself. SLBFE compares the counts with Midnight's own counter. The verdict never uses this count | Own Midnight indexer |
 | Secret kept in one browser | A worker who changes phone can't report | Backup by the worker |
-| A copied licence number | A scammer can copy real numbers into a fake ad | The ✅ answer says to pay only through JobSafe |
+| A copied licence number | A scammer can copy real numbers into a fake ad | The "Approved" answer says to pay only through JobSafe |
+| Log kept in our database | Somebody with full database access could rewrite the whole log, with new hashes | Put the last hash on Cardano every day |
 | Test ADA | Its price moves, so it isn't right for real fees | LKR stablecoin, or a bank that follows the contract |
 
 ## Privacy

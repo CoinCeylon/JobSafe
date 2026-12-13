@@ -11,15 +11,16 @@ pnpm e2e
 | # | Step | `pnpm e2e` | By hand |
 |---|---|---|---|
 | 1 | Sample licences, jobs and payments on Preprod | `pnpm seed` | |
-| 2 | Fake ad → ⚠️, real ad → ✅ with a link | ✔ (AI service) | Forward both to the Telegram bot |
-| 3 | Link → verify page ✅ → Advanced → explorer | ✔ (API and chain) | Open the link on a phone |
+| 2 | Fake ad → high risk, real ad → approved, with a link | ✔ (AI service) | Forward both to the Telegram bot |
+| 3 | Link → verify page → Advanced → explorer | ✔ (API and chain) | Open the link on a phone |
 | 4 | Worker pays the fee | ✔ | Pay in Lace |
 | 5 | SLBFE switches on anonymous reports | | `/slbfe` → Anonymous reports → Switch on |
 | 6 | Visa recorded → agency gets 30% | ✔ amount read from the chain | Confirm in Lace |
 | 7 | Departure recorded → agency gets the rest | ✔ amount read from the chain | Confirm in Lace |
 | 8 | Past the deadline → "Get my money back" | ✔ amount read from the chain | Confirm in Lace |
 | 9 | Worker reports: count +1, second try refused | | `/worker` → Report this agency anonymously |
-| 10 | SLBFE suspends the agency → ⚠️ at once | ✔ (and lifts it again) | Confirm in Lace |
+| 10 | SLBFE suspends the agency → red at once | ✔ (and lifts it again) | Confirm in Lace |
+| 11 | Sign-in closes the desks, and the activity log has every step | ✔ | Sign in with Lace as SLBFE |
 
 Also by hand: Lace on the wrong network (clear message), and a cancelled signature (the button comes back).
 

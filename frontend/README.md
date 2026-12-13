@@ -6,7 +6,10 @@
 | `/verify/:jobId` | Job seekers | ✅ / 🟡 / ⚠️, job and agency details, proof under **Advanced**. No wallet needed |
 | `/worker` | Job seekers | Pay the fee into escrow, follow the steps, get money back, report anonymously |
 | `/agency` | Agencies | Send job orders, print the QR poster, see fees |
-| `/slbfe` | SLBFE officers | Approve jobs, issue or suspend licences, record visa and departure, settle disputes |
+| `/slbfe` | SLBFE officers, signed in | Approve or reject jobs, issue or suspend licences, record visa and departure, settle disputes, read reports and the activity log |
+| `/sign-in` | Officers and agencies | Sign in with the wallet. Without `SLBFE_PKH` on the server: one click as a sample officer or agency |
+| `/record` | Everyone | What SLBFE decided, each line with its proof on Cardano |
+| `/privacy` | Everyone | What is stored and what is not |
 
 ## Run
 
@@ -18,7 +21,7 @@ pnpm dev:web
 
 It opens on <http://localhost:5173>. `/api` is passed on to `BACKEND_URL`.
 
-To sign anything you need the [Lace](https://www.lace.io) browser wallet on **Preprod** with test ADA. `/slbfe` buttons work only with the wallet whose key is `SLBFE_PKH`; the contract refuses everyone else.
+To sign anything you need the [Lace](https://www.lace.io) browser wallet on **Preprod** with test ADA. The `/slbfe` desk opens only for the wallet whose key is `SLBFE_PKH`, and the contract refuses every other signature. `/agency` opens for the wallet of the licence's payout address.
 
 **QR posters** point to `VITE_FRONTEND_URL`. With `localhost` a phone can't open them, so set it to the hosted address before printing.
 

@@ -90,14 +90,14 @@ export async function ensureCollateral(a: Actor) {
   await sendAda(a, a.address, [5_000_000]);
 }
 
-/** build (API) → sign → submit → wait → report. */
-export async function act(who: Actor, method: string, path: string, body: object, report: (r: any) => object) {
-  const built = await api(method, path, { ...body, ...(await walletCtx(who)) }, who);
+/** build (API) → sign → submit → wait → report. `session`: whose sign-in to use, when it is not the signer's. */
+export async function act(who: Actor, method: string, path: string, body: object, report: (r: any) => object, session = who) {
+  const built = await api(method, path, { ...body, ...(await walletCtx(who)) }, session);
   if (built.status !== 200) throw new Error(`${method} ${path} → ${built.status} ${JSON.stringify(built.json)}`);
   const hash = await who.wallet.submitTx(await who.wallet.signTx(built.json.unsignedTx, true));
   log(`${who.name}: ${method} ${path}`, scan(hash));
   await awaitTx(hash);
-  const s = await api("POST", "/api/tx/submitted", { ...report(built.json), txHash: hash }, who);
+  const s = await api("POST", "/api/tx/submitted", { ...report(built.json), txHash: hash }, session);
   if (s.status !== 200) throw new Error(`tx/submitted → ${s.status} ${JSON.stringify(s.json)}`);
   return { ...built.json, txHash: hash };
 }

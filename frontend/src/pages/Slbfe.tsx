@@ -445,8 +445,8 @@ function ActivityTab({ log }: { log: UseQueryResult<ActivityLog> }) {
       <div className={`note items-center ${broken_at ? "bg-danger-soft text-danger" : "bg-leaf-soft"}`}>
         {broken_at ? <ShieldAlert aria-hidden size={30} strokeWidth={1.7} className="shrink-0" /> : <ShieldCheck aria-hidden size={30} strokeWidth={1.7} className="draw shrink-0 text-leaf" />}
         <p>
-          <b className="block text-lg leading-tight">{broken_at ? `Line ${broken_at} was changed or removed` : "The log is complete and unchanged"}</b>
-          <span className={broken_at ? "" : "text-muted"}>Each line is tied to the line before it, so nobody can change or remove one without it showing here.</span>
+          <b className="block text-lg leading-tight">{broken_at ? `Line ${broken_at} was changed or removed` : "No line has been changed"}</b>
+          <span className={broken_at ? "" : "text-muted"}>Each line is tied to the line before it, so a change to an old line shows up here.</span>
         </p>
       </div>
       <div className="flex flex-wrap gap-2.5">

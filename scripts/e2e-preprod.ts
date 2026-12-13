@@ -29,8 +29,8 @@ async function main() {
   const agency = agencies[0];
   const fund = (deadline: number) =>
     act(worker, "POST", "/api/escrows/build-fund", { job_order_id: JOB, deadline }, (r) => ({ kind: "escrow", id: r.escrow_id, action: "fund" }));
-  const step = (who: Actor, id: string, action: "visa" | "departure" | "refund") =>
-    act(who, "POST", `/api/escrows/${id}/build-${action}`, {}, () => ({ kind: "escrow", id, action }));
+  const step = (who: Actor, id: string, action: "visa" | "departure" | "refund", session = who) =>
+    act(who, "POST", `/api/escrows/${id}/build-${action}`, {}, () => ({ kind: "escrow", id, action }), session);
   /** Must fail, and for the right reason: a network error is not a refusal. */
   const refused = async (what: string, why: RegExp, run: () => Promise<unknown>) => {
     const answer = await run().then(() => "it was accepted", (err) => (err instanceof Error ? err.message : JSON.stringify(err) ?? String(err)));
@@ -63,7 +63,9 @@ async function main() {
   console.log("\n4. Worker pays the fee");
   const e = await fund(Date.now() + 14 * 86_400_000);
   check((await stage(e.escrow_id)) === "Funded", `${e.escrow_id} is Funded`);
-  await refused("a worker cannot record a visa (the network wants SLBFE's signature)", /MissingVKeyWitnesses|missing.*(witness|signator)/i, () => step(worker, e.escrow_id, "visa"));
+  await refused("a worker cannot record a visa: our server says no", / 401 /, () => step(worker, e.escrow_id, "visa"));
+  // As if somebody had stolen an officer's session, but not the wallet.
+  await refused("...and with an officer's session but without the wallet, the network says no", /MissingVKeyWitnesses|missing.*(witness|signator)/i, () => step(worker, e.escrow_id, "visa", slbfe));
   await refused("no refund before the deadline", / 400 /, () => step(worker, e.escrow_id, "refund"));
 
   console.log("\n6. SLBFE records the visa");
@@ -95,7 +97,7 @@ async function main() {
   const activity = (await api("GET", "/api/activity", undefined, slbfe)).json;
   const mine = activity.entries.filter((x: { subject: string }) => x.subject === e.escrow_id).map((x: { action: string }) => x.action);
   check(["fee_locked", "visa_recorded", "departure_recorded"].every((a) => mine.includes(a)), "the log has every step of the payment");
-  check(activity.broken_at === null, `the log is complete and unchanged (${activity.total} lines)`);
+  check(activity.broken_at === null, `no line of the log has been changed (${activity.total} lines)`);
 }
 
 main()
