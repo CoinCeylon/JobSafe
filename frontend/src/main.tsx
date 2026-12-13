@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import "@fontsource-variable/public-sans";
 import "@fontsource-variable/noto-sans-sinhala";
 import "@fontsource-variable/noto-sans-tamil";
 import { StrictMode } from "react";

@@ -1,0 +1,37 @@
+// Who is signed in. The session lives in a cookie that page scripts cannot read; here is only what the server says about it.
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, get } from "./api";
+import { signMessage, useWallet, type Wallet } from "./wallet";
+
+export type Session = { role: "slbfe" | "agency"; pkh: string; licence_no: string | null; name: string; exp: number; demo?: true };
+type Me = { session: Session | null; demo: boolean };
+
+export const deskOf = (s: Session) => (s.role === "slbfe" ? "/slbfe" : "/agency");
+
+export function useSession() {
+  const { data, isPending, error, refetch } = useQuery({ queryKey: ["session"], queryFn: () => get<Me>("/auth/me"), staleTime: 60_000 });
+  return { session: data?.session ?? null, demo: !!data?.demo, isPending, error, refetch };
+}
+
+export function useSignIn() {
+  const queries = useQueryClient();
+  const { disconnect } = useWallet();
+  const started = async (session: Session) => {
+    queries.setQueryData<Me>(["session"], (old) => ({ demo: old?.demo ?? false, session }));
+    await queries.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "session" });
+    return session;
+  };
+  return {
+    withWallet: async (w: Wallet) => {
+      const { nonce, message } = await api<{ nonce: string; message: string }>("POST", "/auth/challenge", { address: w.hex });
+      return started(await api<Session>("POST", "/auth/sign-in", { nonce, ...(await signMessage(w, message)) }));
+    },
+    asSample: async (role: Session["role"]) => started(await api<Session>("POST", "/auth/demo", { role })),
+    signOut: async () => {
+      await api("POST", "/auth/sign-out", {});
+      disconnect();
+      queries.setQueryData<Me>(["session"], (old) => ({ demo: old?.demo ?? false, session: null }));
+      queries.removeQueries({ predicate: (q) => q.queryKey[0] !== "session" && q.queryKey[0] !== "config" });
+    },
+  };
+}

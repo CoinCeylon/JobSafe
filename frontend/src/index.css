@@ -1,20 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
-  --color-brand: #4338ca;
-  --color-brand-dark: #312e81;
-  --color-brand-soft: #eef2ff;
-  --color-verified: #16a34a;
-  --color-caution: #f59e0b;
-  --color-danger: #dc2626;
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
+  /* Only these colours exist, so nothing off-palette can slip in. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-pine: #0f3d30;
+  --color-pine-dark: #0a2c22;
+  --color-mist: #dbe6e0; /* quiet text on pine */
+  --color-leaf: #1b6b4a;
+  --color-leaf-soft: #e9f3ed;
+  --color-ochre: #d99a2b;
+  --color-ochre-soft: #fbf2df;
+  --color-ochre-ink: #7a4b08;
+  --color-danger: #a3262a;
+  --color-danger-soft: #fbeeed;
+  --color-ink: #14211b;
+  --color-muted: #536059;
+  --color-line: #dbe1dc;
+  --color-edge: #a9b5ad; /* borders of things you can press or fill in */
+  --color-fog: #f3f5f2;
+
+  --font-sans: "Public Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+  --breakpoint-xs: 26rem;
+
+  --animate-up: up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-pulse-soft: pulse-soft 1.8s ease-in-out infinite;
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+  }
+  @keyframes pulse-soft {
+    50% {
+      opacity: 0.35;
+    }
+  }
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-ink antialiased;
+    @apply bg-fog text-ink antialiased;
   }
   /* Sinhala and Tamil letters stack marks above and below: they need more line height. */
   :lang(si),
@@ -22,31 +57,269 @@
     line-height: 1.7;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand;
+    outline: 3px solid var(--color-ochre);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(10 44 34 / 0.6);
   }
 }
 
 @layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[75rem] px-4 sm:px-8 xl:px-0;
+  }
   .card {
-    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+    @apply min-w-0 rounded-[10px] border border-line bg-white p-5 sm:p-6;
   }
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-center font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-lg border px-5 py-2.5 text-center leading-tight font-semibold transition disabled:cursor-not-allowed;
+  }
+  .btn > svg {
+    flex-shrink: 0;
+  }
+  .btn:not(:disabled):hover {
+    @apply -translate-y-px shadow-[0_6px_18px_rgb(8_32_24/0.18)];
+  }
+  .btn:not(:disabled):active {
+    @apply translate-y-0 shadow-none;
   }
   .btn-primary {
-    @apply bg-brand text-white hover:bg-brand-dark;
+    @apply border-pine bg-pine text-white;
+  }
+  .btn-ochre {
+    @apply border-ochre bg-ochre text-[#201503];
   }
   .btn-quiet {
-    @apply border border-slate-300 bg-white text-ink hover:bg-slate-100;
+    @apply border-edge bg-white text-ink;
   }
   .btn-danger {
-    @apply border border-red-300 bg-white text-red-700 hover:bg-red-50;
+    @apply border-[#d9a3a4] bg-white text-danger;
+  }
+  .btn-ghost {
+    @apply border-white/30 bg-transparent text-white;
+  }
+  .btn:disabled {
+    @apply border-line bg-[#eceeeb] text-[#5d6a63];
+  }
+  .btn-ghost:disabled {
+    @apply border-white/30 bg-transparent text-mist;
   }
   .field {
-    @apply min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 placeholder:text-slate-400;
+    @apply min-h-12 w-full rounded-lg border border-edge bg-white px-3.5 py-2 font-medium text-ink placeholder:font-normal placeholder:text-[#6b7871];
   }
   .link {
-    @apply font-medium text-brand underline underline-offset-2;
+    @apply font-semibold text-pine underline decoration-edge underline-offset-4 hover:decoration-pine;
+  }
+  .act {
+    /* icon + text link with a comfortable touch size */
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-pine hover:underline;
+  }
+  .note {
+    @apply flex gap-3 rounded-[10px] p-4;
+  }
+}
+
+/* ---- Motion ---- */
+.spin-slow {
+  transform-origin: 100px 100px;
+  animation: spin-slow 160s linear infinite;
+}
+.spin-slow.back {
+  animation-direction: reverse;
+  animation-duration: 220s;
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* An icon that draws itself once */
+.draw > * {
+  stroke-dasharray: 60;
+  animation: draw 1s 0.15s ease-out both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+.beam {
+  animation: beam 1.5s 0.5s cubic-bezier(0.5, 0, 0.5, 1) both;
+}
+@keyframes beam {
+  0% {
+    top: -6%;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+.mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: linear-gradient(var(--m), var(--m)) no-repeat 0 0 / 100% 100%;
+  box-decoration-break: clone;
+  animation: mark 0.35s var(--d) ease-out both;
+}
+@keyframes mark {
+  from {
+    background-size: 0 100%;
+  }
+}
+.stamp {
+  animation: stamp 0.42s 1.9s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.3) rotate(6deg);
+  }
+}
+.coin {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border: 2px solid #fbe6bb;
+  border-radius: 50%;
+  background: var(--color-ochre);
+  box-shadow: 0 1px 3px rgb(20 33 27 / 0.35);
+  left: calc(var(--c) * 33.333% + 16.666% - var(--s) / 2 + var(--x));
+  top: calc(84px + var(--y));
+  transition: left 0.75s cubic-bezier(0.5, 0, 0.2, 1);
+  transition-delay: calc(var(--i) * 45ms);
+}
+.bar-in {
+  transform-origin: left;
+  animation: grow 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@supports (animation-timeline: view()) {
+  .bar-seen {
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+.redact {
+  border-radius: 2px;
+  background: var(--color-ink);
+  color: transparent;
+  animation: redact 5s ease-in-out infinite;
+}
+@keyframes redact {
+  0%,
+  12% {
+    background: transparent;
+    color: inherit;
+  }
+  22%,
+  100% {
+    background: var(--color-ink);
+    color: transparent;
+  }
+}
+.shake {
+  animation: shake 0.5s 0.25s ease-in-out both;
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+.loadbar {
+  height: 3px;
+  background: var(--color-ochre);
+  transform-origin: left;
+  animation: loadbar 1.5s ease-in-out both;
+}
+@keyframes loadbar {
+  0% {
+    transform: scaleX(0);
+  }
+  85% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.waitbar {
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #e9c27a 0 50%, #f3dcae 50%) 0 0/200% 100%;
+  animation: waitbar 30s linear both;
+}
+@keyframes waitbar {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 6% 0;
+  }
+}
+.flown {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--to));
+  animation: flown 2.2s 0.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes flown {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.plane {
+  offset-path: path("M20 92 C 170 -14, 430 -14, 580 92");
+  offset-rotate: auto 45deg;
+  offset-distance: calc(var(--to) * 100%);
+  animation: plane 2.2s 0.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes plane {
+  from {
+    offset-distance: 0%;
+  }
+}
+.ring {
+  stroke-dasharray: 1;
+  animation: ring 1.6s 0.2s ease-out both;
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+  .bar-in {
+    animation: none !important;
   }
 }
 
@@ -64,8 +337,9 @@
 }
 
 /* Tamil and Sinhala words are long: smaller headings, and never wider than a 360 px phone. */
-:is(h1, h2):is(:lang(si), :lang(ta)) {
+:is(h1, h2, h3):is(:lang(si), :lang(ta)) {
   line-height: 1.4;
+  letter-spacing: 0;
   overflow-wrap: break-word;
   text-wrap: wrap;
 }
@@ -75,5 +349,10 @@
   }
   [role="status"] h1:is(:lang(si), :lang(ta)) {
     font-size: 1.375rem;
+  }
+}
+@media (width >= 40rem) {
+  h1:is(:lang(si), :lang(ta)) {
+    font-size: 2.4rem;
   }
 }

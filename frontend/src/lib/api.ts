@@ -32,11 +32,10 @@ export type JobCheck = {
 };
 
 export type Licence = { licence_no: string; name: string; pkh: string | null; status: string; expires_at: number | null; tx_hash: string | null };
-export type Job = JobCheck["job"] & { licence_no: string; tx_hash: string | null };
+export type Job = JobCheck["job"] & { licence_no: string; tx_hash: string | null; review_note?: string | null };
 export type Escrow = {
   id: string;
   job_order_id: string;
-  worker_pkh: string;
   agency_pkh: string;
   fee: number;
   visa_share_bps: number;
@@ -46,6 +45,10 @@ export type Escrow = {
   midnight_tx: string | null;
   tx_hashes: { action: string; txHash: string; at: string }[];
 };
+export type PublicAct = { n: number; at: number; action: string; subject: string; licence_no: string | null; agency: string | null; tx_hash: string };
+export type Act = Omit<PublicAct, "tx_hash"> & { tx_hash: string | null; actor_role: "slbfe" | "agency" | "worker"; actor_pkh: string | null; note: string | null; hash: string };
+export type ActivityLog = { total: number; broken_at: number | null; entries: Act[] };
+export type Report = { id: string; licence_no: string; agency: string; category: string; body: string; created_at: string };
 export type Config = { network: string; slbfe_pkh?: string; midnight_contract?: string; telegram_bot?: string };
 
 export class ApiError extends Error {

@@ -1,11 +1,13 @@
 // SLBFE desk, tab "Anonymous reports": put the Midnight contract online once, then switch reports on for each payment.
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, CircleCheck, Copy, EyeOff, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { isAdminKey, newAdminKey, readAdminKey, readDeployed, saveAdminKey, saveDeployed } from "../lib/adminKey";
-import { api, get, type Escrow, type Licence } from "../lib/api";
+import { api, get, type Escrow, type Licence, type Report } from "../lib/api";
+import { dateTime } from "../lib/format";
 import { useLang, type Key } from "../lib/i18n";
-import { ActionTable, Notice } from "./office";
-import { Spinner } from "./ui";
+import { ActionTable, TwoLines } from "./office";
+import { Alert, Spinner, StatusPill } from "./ui";
 
 type Payment = Escrow & { licence?: string; agency: string };
 
@@ -13,26 +15,29 @@ export function AnonymousReports({ contract, payments, licences }: { contract?: 
   const [adminKey, setAdminKey] = useState(readAdminKey);
   return (
     <div className="space-y-4">
-      <p className="max-w-3xl text-slate-700">
+      <Received />
+      <h2 className="pt-3 text-[1.4rem] font-bold tracking-tight">Switch reports on for a payment</h2>
+      <p className="max-w-3xl text-muted">
         A worker who paid can report the agency once without showing who they are. SLBFE switches this on for each payment, and cannot see which worker sent a report. These steps use the
         Midnight account in Lace, which needs some tDUST for the fees.
       </p>
       {!contract && <Setup adminKey={adminKey} onKey={setAdminKey} />}
       {contract && !adminKey && <EnterKey onKey={setAdminKey} />}
       <ActionTable
+        label="Payments"
         columns={["Payment", "Agency", "Anonymous reports"]}
         empty="No payments to switch on yet."
         rows={payments.map((e) => ({
           key: e.id,
           cells: [
-            e.id,
+            <b className="font-semibold">{e.id}</b>,
             e.agency,
             e.midnight_tx ? (
-              <span className="font-semibold text-green-800">✓ On</span>
+              <StatusPill status="Active" text="On" />
             ) : contract && adminKey && e.licence ? (
               <SwitchOn payment={e} licence={e.licence} contract={contract} adminKey={adminKey} />
             ) : (
-              "Waiting"
+              <span className="text-muted">Waiting for setup</span>
             ),
           ],
         }))}
@@ -42,12 +47,41 @@ export function AnonymousReports({ contract, payments, licences }: { contract?: 
   );
 }
 
+/** What workers wrote. Nothing here says who sent it, because the server does not know either. */
+function Received() {
+  const { t } = useLang();
+  const { data, error } = useQuery({ queryKey: ["complaints"], queryFn: () => get<Report[]>("/complaints") });
+  return (
+    <section className="space-y-3.5">
+      <h2 className="text-[1.4rem] font-bold tracking-tight">Reports received</h2>
+      {error ? (
+        <Alert kind="bad">The reports can't be read right now. Reload the page.</Alert>
+      ) : (
+        <ActionTable
+          label="Reports received"
+          columns={["Agency", "Problem", "What the worker wrote", "When"]}
+          empty={data ? "No reports yet." : "Loading…"}
+          rows={(data ?? []).map((x) => ({
+            key: x.id,
+            cells: [
+              <TwoLines top={x.agency} sub={x.licence_no} />,
+              <span className="font-semibold">{t(`report.category.${x.category}` as Key)}</span>,
+              <span className="block max-w-prose wrap-anywhere whitespace-pre-line">{x.body}</span>,
+              <span className="whitespace-nowrap">{dateTime(Date.parse(x.created_at), "en")}</span>,
+            ],
+          }))}
+        />
+      )}
+    </section>
+  );
+}
+
 /** The server takes the browser's word that a report is on Midnight. Here SLBFE checks that against the contract's own count. */
 function Compare({ contract, licences }: { contract: string; licences: Licence[] }) {
   return (
     <section className="card max-w-3xl space-y-3">
       <h2 className="text-xl font-bold">Check the counts</h2>
-      <p className="text-slate-700">Compare the report counts on JobSafe with the counter on Midnight, which nobody can change by hand. This is free.</p>
+      <p className="text-muted">Compare the report counts on JobSafe with the counter on Midnight, which nobody can change by hand. This is free.</p>
       <MidnightButton
         kind="quiet"
         label="Compare with Midnight"
@@ -60,10 +94,13 @@ function Compare({ contract, licences }: { contract: string; licences: Licence[]
               {licences.map((l, i) => {
                 const [a, b] = [here[i]!.complaints, onMidnight[i]!];
                 return (
-                  <li key={l.licence_no}>
-                    {a === b ? "✅" : "⚠️"} {l.name}: {a} on JobSafe, {b} on Midnight
-                    {a > b && `. ${a - b} on JobSafe did not come from a real report.`}
-                    {a < b && `. ${b - a} proven report(s) sent no text to JobSafe.`}
+                  <li key={l.licence_no} className="flex gap-2">
+                    {a === b ? <CircleCheck aria-hidden size={18} className="mt-0.5 shrink-0 text-leaf" /> : <TriangleAlert aria-hidden size={18} className="mt-0.5 shrink-0 text-danger" />}
+                    <span>
+                      {l.name}: {a} on JobSafe, {b} on Midnight
+                      {a > b && `. ${a - b} on JobSafe did not come from a real report.`}
+                      {a < b && `. ${b - a} proven report(s) sent no text to JobSafe.`}
+                    </span>
                   </li>
                 );
               })}
@@ -82,7 +119,7 @@ function Setup({ adminKey, onKey }: { adminKey: string | null; onKey: (k: string
       <h2 className="text-xl font-bold">Set up once</h2>
       {!address ? (
         <>
-          <p className="text-slate-700">Put the complaints contract on Midnight. First check that your Midnight wallet is ready.</p>
+          <p className="text-muted">Put the complaints contract on Midnight. First check that your Midnight wallet is ready.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <MidnightButton
               kind="quiet"
@@ -108,11 +145,11 @@ function Setup({ adminKey, onKey }: { adminKey: string | null; onKey: (k: string
         </>
       ) : (
         <>
-          <p role="status" className="font-semibold text-green-800">✅ The contract is on Midnight.</p>
+          <Alert kind="good" className="font-semibold">The contract is on Midnight.</Alert>
           <ol className="list-decimal space-y-3 pl-5">
             <li>
               Add this line to the server's <code>.env</code> and restart the backend:
-              <code className="mt-1 block rounded-lg bg-slate-100 p-3 text-sm wrap-anywhere">MIDNIGHT_CONTRACT_ADDRESS={address}</code>
+              <code className="mt-1 block rounded-lg bg-fog p-3 text-sm wrap-anywhere">MIDNIGHT_CONTRACT_ADDRESS={address}</code>
               <CopyButton label="Copy line" text={`MIDNIGHT_CONTRACT_ADDRESS=${address}`} />
             </li>
             {adminKey && (
@@ -132,7 +169,7 @@ function EnterKey({ onKey }: { onKey: (k: string) => void }) {
   const [value, setValue] = useState("");
   const key = value.trim().toLowerCase();
   return (
-    <Notice>
+    <Alert kind="warn" className="max-w-3xl">
       <label className="block">
         The admin key is not in this browser. Open this page in the browser that deployed the contract, or paste the copy you kept.
         <input type="password" autoComplete="off" className="field mt-2 max-w-xl" value={value} onChange={(e) => setValue(e.target.value)} />
@@ -147,7 +184,7 @@ function EnterKey({ onKey }: { onKey: (k: string) => void }) {
       >
         Use this key
       </button>
-    </Notice>
+    </Alert>
   );
 }
 
@@ -158,6 +195,7 @@ function SwitchOn(o: { payment: Payment; licence: string; contract: string; admi
   return (
     <MidnightButton
       label="Switch on"
+      icon={EyeOff}
       busy="Confirm in Lace, then wait…"
       run={async () => {
         sent.current ??= await (
@@ -170,7 +208,7 @@ function SwitchOn(o: { payment: Payment; licence: string; contract: string; admi
   );
 }
 
-function MidnightButton({ label, busy, kind = "primary", run }: { label: string; busy: string; kind?: "primary" | "quiet"; run: () => Promise<ReactNode | void> }) {
+function MidnightButton({ label, busy, kind = "primary", icon: Icon, run }: { label: string; busy: string; kind?: "primary" | "quiet"; icon?: LucideIcon; run: () => Promise<ReactNode | void> }) {
   const { t } = useLang();
   const [state, setState] = useState<{ step: "idle" | "working" } | { step: "ok" | "error"; text: ReactNode }>({ step: "idle" });
   const go = async () => {
@@ -198,7 +236,10 @@ function MidnightButton({ label, busy, kind = "primary", run }: { label: string;
             <Spinner /> {busy}
           </>
         ) : (
-          label
+          <>
+            {Icon && <Icon aria-hidden size={18} />}
+            {label}
+          </>
         )}
       </button>
       {state.step === "ok" && (
@@ -207,9 +248,9 @@ function MidnightButton({ label, busy, kind = "primary", run }: { label: string;
         </div>
       )}
       {state.step === "error" && (
-        <p role="alert" className="rounded-xl bg-red-50 p-3 text-left text-sm wrap-anywhere text-red-900">
+        <Alert kind="bad" className="text-sm">
           {state.text}
-        </p>
+        </Alert>
       )}
     </div>
   );
@@ -226,7 +267,8 @@ function CopyButton({ label, text }: { label: string; text: string }) {
         setTimeout(() => setCopied(false), 2000);
       }}
     >
-      {copied ? "Copied ✓" : label}
+      {copied ? <Check aria-hidden size={17} /> : <Copy aria-hidden size={17} />}
+      {copied ? "Copied" : label}
     </button>
   );
 }
