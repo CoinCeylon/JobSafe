@@ -54,7 +54,9 @@ function PayCard({ jobId }: { jobId: string }) {
   const { wallet } = useWallet();
   const { data, error, isPending, refetch } = useJobCheck(jobId);
   // Fixed when the page opens, so the date the person reads is the date that is signed.
-  const [deadline] = useState(() => Date.now() + REFUND_AFTER_DAYS * 86_400_000);
+  const [opened] = useState(Date.now);
+  const [expired, setExpired] = useState(false);
+  const deadline = expired ? opened - 10 * 60_000 : opened + REFUND_AFTER_DAYS * 86_400_000;
   if (isPending) return <Loading text={t("verify.checking")} />;
   if (error || !data) return <ErrorState onRetry={refetch} />;
   const { job, licence } = data;
@@ -84,6 +86,10 @@ function PayCard({ jobId }: { jobId: string }) {
         <li>{t("pay.rule2")}</li>
         <li>{t("pay.rule3", { date: date(deadline, lang) })}</li>
       </ul>
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-dashed border-slate-300 p-3 text-sm text-slate-700">
+        <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-brand" checked={expired} onChange={(e) => setExpired(e.target.checked)} />
+        {t("pay.try_refund")}
+      </label>
       {wallet ? (
         <ActionButton
           label={t("verify.pay")}

@@ -68,6 +68,7 @@
   "pay.title": "Pay the agency fee safely",
   "pay.amount": "You lock",
   "pay.demo": "Test network: {ada} test ADA stands in for the real fee.",
+  "pay.try_refund": "Test network only: use a deadline that has already passed, to try the refund right away.",
   "pay.rule1": "The agency gets {share}% when SLBFE records your visa.",
   "pay.rule2": "It gets the rest when SLBFE records that you left.",
   "pay.rule3": "If you haven't left by {date}, you can take back what is still locked.",

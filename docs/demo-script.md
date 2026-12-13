@@ -17,11 +17,17 @@ Record the screen first, without talking. Record the voice after. Then cut out t
    ```
 
 2. Screen at 1920×1080. Browser zoom 125%. Close other tabs and turn on Do Not Disturb.
-3. Open in this order: Telegram Desktop with the JobSafe bot, <http://localhost:5173/verify/JOB-2026-001>, <http://localhost:5173/worker>, <http://localhost:5173/slbfe>.
-4. Lace, on Preprod:
-   - `JobSafe SLBFE (test)` is the **SLBFE officer**.
-   - The seeded payments belong to **Cardano account 3 of the same wallet** (address starts `addr_test1qq5sx2x0e2`). Add that account in Lace. It is the **worker**.
-5. **Never record** the recovery phrase, the Lace password, `.env` or the admin key.
+3. Open Telegram Desktop with the JobSafe bot.
+4. Use **two addresses of the same app**, so Lace remembers a different wallet for each:
+
+   | Tab | Address | Wallet in Lace |
+   |---|---|---|
+   | SLBFE officer | <http://localhost:5173/slbfe> | `JobSafe SLBFE (test)`, Cardano #1 |
+   | Worker | <http://127.0.0.1:5173/verify/JOB-2026-001> | Lace Wallet #0, Cardano #0 |
+
+   Both wallets need collateral: Lace → Settings → Account management → the Cardano account → Collateral.
+5. Make the payment for the refund scene: in the worker tab press **Pay fee safely**, tick **Test network only: use a deadline that has already passed**, and pay. Its **Get my money back** button is then ready.
+6. **Never record** the recovery phrase, the Lace password, `.env` or the admin key.
 
 Copy these two ads into Telegram when you need them.
 
