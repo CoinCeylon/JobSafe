@@ -184,7 +184,7 @@ function MidnightButton({ label, busy, kind = "primary", run }: { label: string;
       const text =
         code === "not_admin"
           ? "The contract does not accept this admin key. It belongs to another contract."
-          : code === "need_wallet" || code === "no_dust"
+          : code === "need_wallet" || code === "wallet_locked" || code === "no_dust"
             ? t(`report.${code}` as Key)
             : `That did not work. ${String((e as Error)?.message ?? e).slice(0, 300)}`;
       setState({ step: "error", text });

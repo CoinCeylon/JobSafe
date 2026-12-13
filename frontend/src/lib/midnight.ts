@@ -28,10 +28,17 @@ const compiled = CompiledContract.make<Contract<ComplaintsPrivateState>>("JobSaf
 
 /** `code` is an i18n key: report.<code>. "not_admin" only happens on the SLBFE desk, which is in English. */
 export class ReportError extends Error {
-  constructor(public code: "need_wallet" | "no_dust" | "no_secret" | "already" | "not_enabled" | "not_admin") {
+  constructor(public code: "need_wallet" | "wallet_locked" | "no_dust" | "no_secret" | "already" | "not_enabled" | "not_admin") {
     super(code);
   }
 }
+
+/** While Lace syncs, Chrome may restart it. It is then locked, and calls fail with one of these texts. */
+const explained = async <T>(work: Promise<T>): Promise<T> =>
+  work.catch((e: unknown) => {
+    const text = String(e) + String((e as Error)?.cause ?? "");
+    throw /was shutdown|api denied|wallet is unavailable|locked/i.test(text) ? new ReportError("wallet_locked") : e;
+  });
 
 async function connectWallet(): Promise<ConnectedAPI> {
   const injected = Object.values((window as { midnight?: Record<string, InitialAPI> }).midnight ?? {}).find((w) => typeof w?.connect === "function");
@@ -112,13 +119,13 @@ export async function fileComplaint(o: { contractAddress: string; escrowId: stri
   const workerSecret = secretFor(o.escrowId);
   if (!workerSecret) throw new ReportError("no_secret");
   const agencyId = await agencyIdOf(o.licenceNo);
-  return call(o.contractAddress, { workerSecret, escrowId: await escrowIdOf(o.escrowId) }, (c) => c.fileComplaint(agencyId));
+  return explained(call(o.contractAddress, { workerSecret, escrowId: await escrowIdOf(o.escrowId) }, (c) => c.fileComplaint(agencyId)));
 }
 
 /** SLBFE: switch on anonymous reports for one payment. */
 export async function registerPayment(o: { contractAddress: string; adminKey: string; commitment: string; licenceNo: string }): Promise<string> {
   const agencyId = await agencyIdOf(o.licenceNo);
-  return call(o.contractAddress, { adminSecret: fromHex(o.adminKey) }, (c) => c.register(fromHex(o.commitment), agencyId));
+  return explained(call(o.contractAddress, { adminSecret: fromHex(o.adminKey) }, (c) => c.register(fromHex(o.commitment), agencyId)));
 }
 
 /**
@@ -126,7 +133,8 @@ export async function registerPayment(o: { contractAddress: string; adminKey: st
  * Only a hash of the admin key is public. The library also makes a key that could change the contract's rules later;
  * we let it go on purpose, so nobody can change them, not even SLBFE.
  */
-export async function deployComplaints(adminKey: string): Promise<string> {
+export const deployComplaints = (adminKey: string) => explained(deploy(adminKey));
+async function deploy(adminKey: string): Promise<string> {
   const privateState: ComplaintsPrivateState = { adminSecret: fromHex(adminKey) };
   const deployed = await deployContract(
     (await openProviders(privateState)) as never,
@@ -136,14 +144,16 @@ export async function deployComplaints(adminKey: string): Promise<string> {
 }
 
 /** Is this wallet ready to pay Midnight fees? */
-export async function checkWallet() {
+export const checkWallet = () => explained(check());
+async function check() {
   const wallet = await connectWallet();
   const [dust, { unshieldedAddress }] = await Promise.all([wallet.getDustBalance(), wallet.getUnshieldedAddress()]);
   return { dust: dust.balance, address: unshieldedAddress };
 }
 
 /** How many reports the contract itself has counted for each licence. Free: only reads. */
-export async function readCounts(contractAddress: string, licences: string[]): Promise<number[]> {
+export const readCounts = (contractAddress: string, licences: string[]) => explained(counts(contractAddress, licences));
+async function counts(contractAddress: string, licences: string[]): Promise<number[]> {
   const { indexer } = await dappConnectorNetwork(await connectWallet());
   const found = await indexerPublicDataProvider(indexer.queryURL, indexer.subscriptionURL).queryContractState(contractAddress as never);
   if (!found) throw new Error("The contract was not found on Midnight.");
