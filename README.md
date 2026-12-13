@@ -176,7 +176,7 @@ For development without Docker, see the READMEs in [backend](backend/README.md),
 
 ## What is not done yet
 
-- **Wallet:** paying a fee, recording a visa and taking the money back work with the real Lace wallet on Preprod. Signing in and the other buttons were tested with a stand-in that signs like a browser wallet.
+- **Wallet:** signing in as SLBFE, paying a fee, recording a visa and taking the money back work with the real Lace wallet on Preprod. The agency sign-in and the other buttons were tested with a stand-in that signs like a browser wallet.
 - **Midnight:** the report flow works on a private network with a stand-in for Lace: one report is counted, a second is refused. It has not run on Preprod.
 - **AI:** the 23 test ads were written by us. Accuracy on real ads will be different.
 - **Translations:** the Sinhala and Tamil texts are machine-written and need a native speaker's check.
