@@ -9,7 +9,7 @@ type Cip30 = {
   getUtxos(): Promise<string[] | null | undefined>;
   getChangeAddress(): Promise<string>;
   getCollateral?(p?: { amount: string }): Promise<string[] | null | undefined>;
-  experimental?: { getCollateral?(): Promise<string[] | null | undefined> };
+  experimental?: { getCollateral?(p?: { amount: string }): Promise<string[] | null | undefined> };
   signTx(tx: string, partial: boolean): Promise<string>;
   submitTx(tx: string): Promise<string>;
 };
@@ -49,13 +49,25 @@ async function open(id: string): Promise<Wallet> {
   return { id, name: injected.name, api, address: toBech32(hex), pkh: pkhOf(hex) };
 }
 
+const FIVE_ADA = "1a004c4b40"; // 5,000,000 lovelace as CBOR: CIP-30 wants the amount encoded, and Lace refuses a plain number
+
+/** Wallets differ here: some want the amount, some want no argument, some offer it only under `experimental`. */
+export async function findCollateral(api: Cip30, utxos: string[]): Promise<string | undefined> {
+  const ask = api.getCollateral?.bind(api) ?? api.experimental?.getCollateral?.bind(api.experimental);
+  for (const args of [[{ amount: FIVE_ADA }], []] as [{ amount: string }?][]) {
+    const found = await ask?.(...args).catch(() => null);
+    if (found?.length) return found[0];
+  }
+  // A coin of exactly 5 ADA and nothing else: its output ends with that amount.
+  return utxos.find((u) => u.endsWith(FIVE_ADA));
+}
+
 export async function walletState(w: Wallet) {
   // Asked again before every action: the person may have switched network or account in the wallet.
   if ((await w.api.getNetworkId()) !== 0) throw new WalletError("wrong_network");
   const utxos = (await w.api.getUtxos()) ?? [];
   if (!utxos.length) throw new WalletError("empty");
-  const getCollateral = w.api.getCollateral?.bind(w.api) ?? w.api.experimental?.getCollateral?.bind(w.api.experimental);
-  const collateral = (await getCollateral?.({ amount: "5000000" }).catch(() => null))?.[0];
+  const collateral = await findCollateral(w.api, utxos);
   return { utxos: utxos.filter((u) => u !== collateral), changeAddress: await w.api.getChangeAddress(), ...(collateral && { collateral }) };
 }
 

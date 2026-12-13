@@ -118,3 +118,12 @@ Main decisions for JobSafe, newest at the bottom of each phase. Each entry: what
 | D6.5 | The backend still **cannot check a report's Midnight id** (D5.6). Instead SLBFE can **compare the counts with the contract's own counter** (read through Lace). The verdict (✅ / ⚠️) never uses the count. | Every public Midnight Preprod server needs a key, and new Blockfrost accounts are closed. | Run our own Midnight node and indexer (hours to sync). |
 | D6.6 | **One `docker compose up --build` starts everything**, also without `.env` (sample data, no bot). Each container gets only the settings it needs: recovery phrases and admin keys go to none. | Judges can try it in minutes. | Development servers only. |
 | D6.7 | **`pnpm e2e` runs the demo on real Preprod** and reads the payments back from the chain. It also tries two things that must be refused: a worker recording a visa, and a refund before the deadline. | Repeatable before the finale without clicking. | Manual checklist only. |
+
+## Phase 7 — Documents and first real Lace tests (Mon 14 Dec 2026)
+
+| # | Decision | Why | Alternative not taken |
+|---|---|---|---|
+| D7.1 | The README lists **what is not done yet**, and marks what was tested with a stand-in wallet. | Judges can trust the rest of it. | Leave the gaps out. |
+| D7.2 | Collateral is asked for in the **CIP-30 encoding**, then without an amount, then found as a plain 5 ADA coin. | Lace refuses a plain number; wallets differ. Found in the first test with the real Lace. | Support Lace only. |
+| D7.4 | **Nobody has to set collateral by hand.** If the wallet offers none, a normal coin is used, with at most 5 ADA at stake; the transaction returns the rest. | Lace could not set it for a wallet with one big coin, and a job seeker should never see the word. Confirmed on Preprod. | Explain the Lace menu. |
+| D7.3 | The payment page has a **test option: a deadline that has already passed**. | Anyone can try the refund in a minute instead of waiting 14 days. It must go before real use. | Seeded payments only (they belong to the test wallet). |

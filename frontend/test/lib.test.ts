@@ -74,3 +74,27 @@ describe("wallet", () => {
   });
 });
 
+
+describe("collateral", () => {
+  const api = (getCollateral?: (p?: { amount: string }) => Promise<string[] | null>) => ({ getCollateral }) as never;
+  const big = "aa1b00000002535bc667";
+  const five = "aa1a004c4b40";
+
+  it("asks in the encoding Lace accepts (a plain number is refused)", async () => {
+    const lace = api(async (p) => {
+      if (p && p.amount !== "1a004c4b40") throw new Error("not CBOR");
+      return ["coin"];
+    });
+    expect(await wallet.findCollateral(lace, [])).toBe("coin");
+  });
+
+  it("works with wallets that take no argument, or that only hold a 5 ADA coin", async () => {
+    const noArgument = api(async (p) => {
+      if (p) throw new Error("no arguments please");
+      return ["coin"];
+    });
+    expect(await wallet.findCollateral(noArgument, [])).toBe("coin");
+    expect(await wallet.findCollateral(api(async () => null), [big, five])).toBe(five);
+    expect(await wallet.findCollateral(api(), [big])).toBeUndefined();
+  });
+});

@@ -130,6 +130,7 @@ To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [
 | Fee locked | [`fe6a2b94…`](https://preprod.cardanoscan.io/transaction/fe6a2b9414107f5c64acc2b531df110dca89177de8c8d3e5355917dea914e148) |
 | Visa recorded, agency gets 30% | [`c7c99d33…`](https://preprod.cardanoscan.io/transaction/c7c99d3304278f1139a1c436c60131081f1edee7e1196dd9c57cf8ced60a9e9a) |
 | Departure recorded, agency gets the rest | [`9e1b0241…`](https://preprod.cardanoscan.io/transaction/9e1b0241d9bc4941bc695c026058cc89117de2e4f557994603336a70833ea44d) |
+| Signed in the real Lace wallet | [fee locked](https://preprod.cardanoscan.io/transaction/f1aad367c52f5786103eeaf9977f80cf6d62dbd1e021d37d143cfb27f1d50aaa), [visa recorded](https://preprod.cardanoscan.io/transaction/cd2b282d04ee9072f7cf3b4438d53b81af3b3142f0c277320814e8e67df5f9dc) |
 | Refund after the deadline | [`d0a9b176…`](https://preprod.cardanoscan.io/transaction/d0a9b176158e77d557797af3c78febc3e3548c7c0c369b0939531b1094ad356e) |
 
 **Midnight:** the reports contract is not on Preprod yet. The full flow was tested on a private Midnight network (see below).
@@ -140,8 +141,8 @@ To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [
 |---|---|---|
 | Cardano contracts | 26 of 26 | `pnpm contracts:check` |
 | Midnight contract | 9 of 9 | `pnpm --filter @jobsafe/midnight test` |
-| Backend | 62 of 62 | `pnpm test:backend` |
-| Web app | 8 of 8 | `pnpm test:web` |
+| Backend | 64 of 64 | `pnpm test:backend` |
+| Web app | 10 of 10 | `pnpm test:web` |
 | AI bot | 59 of 59 | `pnpm test:bot` |
 | Whole demo on real Preprod | 14 of 14, twice in a row | `pnpm e2e` |
 | AI ad reading (Gemini) | 23 of 23 right, no bad ad called ✅ | [docs/ai-eval.md](docs/ai-eval.md) |
@@ -150,7 +151,7 @@ To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [
 
 ## What is not done yet
 
-- **Wallet:** the web pages were tested with a stand-in that signs like a browser wallet, not yet with the real Lace extension.
+- **Wallet:** paying a fee and recording a visa work with the real Lace wallet on Preprod. The other buttons were tested with a stand-in that signs like a browser wallet.
 - **Midnight:** the report flow works on a private network with a stand-in for Lace: one report is counted, a second is refused. It has not run on Preprod.
 - **AI:** the 23 test ads were written by us. Accuracy on real ads will be different.
 - **Translations:** the Sinhala and Tamil texts are machine-written and need a native speaker's check.

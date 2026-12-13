@@ -42,9 +42,19 @@ const newTx = (ctx: ChainCtx) => new MeshTxBuilder({ fetcher: ctx.fetcher, netwo
 const lovelaceOf = (u: UTxO) =>
   Number(u.output.amount.find((a) => a.unit === "lovelace")?.quantity ?? 0);
 
-function needCollateral(w: WalletCtx): UTxO {
-  if (!w.collateral) throw new BuildError("Wallet has no collateral set. In Lace: Settings → Collateral.");
-  return w.collateral;
+const COLLATERAL = 5_000_000;
+
+/**
+ * The wallet's own collateral coin if it offers one, else its smallest plain-ADA coin that is big enough.
+ * At most 5 ADA of it is ever at stake: the transaction itself sends the rest back (see `finish`).
+ */
+function pickCollateral(w: WalletCtx): UTxO {
+  if (w.collateral) return w.collateral;
+  const coin = w.utxos
+    .filter((u) => u.output.amount.length === 1 && (lovelaceOf(u) === COLLATERAL || lovelaceOf(u) >= COLLATERAL + 1_000_000))
+    .sort((x, y) => lovelaceOf(x) - lovelaceOf(y))[0];
+  if (!coin) throw new BuildError("The wallet needs a coin of at least 6 ADA without tokens, as collateral");
+  return coin;
 }
 
 /** Payment key hash of a key address; throws for script addresses. */
@@ -64,13 +74,10 @@ function spendEscrow(tx: MeshTxBuilder, ctx: ChainCtx, utxo: UTxO, r: object) {
 }
 
 function finish(tx: MeshTxBuilder, w: WalletCtx, signer: string) {
-  const c = needCollateral(w);
-  return tx
-    .requiredSignerHash(signer)
-    .txInCollateral(c.input.txHash, c.input.outputIndex, c.output.amount, c.output.address)
-    .changeAddress(w.changeAddress)
-    .selectUtxosFrom(w.utxos)
-    .complete();
+  const c = pickCollateral(w);
+  tx.requiredSignerHash(signer).txInCollateral(c.input.txHash, c.input.outputIndex, c.output.amount, c.output.address);
+  if (lovelaceOf(c) > COLLATERAL) tx.setTotalCollateral(String(COLLATERAL)).setCollateralReturnAddress(w.changeAddress);
+  return tx.changeAddress(w.changeAddress).selectUtxosFrom(w.utxos).complete();
 }
 
 // ---------------- Escrow ----------------
