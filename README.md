@@ -1,46 +1,161 @@
 # JobSafe
 
-> Safe foreign-job recruitment for Sri Lanka: **verified job ads**, **fee escrow that refunds automatically**, and **anonymous but verified complaints** — built on **Cardano + Midnight** with an **AI job-ad checker bot**.
+**JobSafe stops Sri Lankans losing money to fake foreign jobs.** Anyone can check that a job was really approved. The agency fee stays locked until the worker gets the visa and leaves. Workers can report a bad agency without showing who they are.
 
-UniHack 2026 project. Work in progress — full README lands in Phase 7. See [`JobSafe-Plan.md`](JobSafe-Plan.md) for the plan and [`DECISIONS.md`](DECISIONS.md) for key decisions.
+Built on **Cardano** and **Midnight**, with an **AI bot** that checks job ads in Sinhala, Tamil and English.
 
-## Repo layout
+> **Demo video:** VIDEO_LINK_HERE
+>
+> UniHack 2026 · Team **ByteForce**, NSBM Green University · Test networks only, no real money · A student project, not an official SLBFE service
 
+| Check | Check in Sinhala | Not approved |
+|---|---|---|
+| ![An approved job](docs/img/verify.png) | ![The same page in Sinhala](docs/img/verify-si.png) | ![A job that is not registered](docs/img/unknown.png) |
+
+## Project overview: the problem
+
+- Complaints against **licensed** foreign-employment agencies rose from **1,904 (2023)** to **3,356 (2024)** and **3,459 (2025)**. Between 2020 and 2025, **1,163** licensed agencies were suspended ([The Morning, SLBFE data](https://www.themorning.lk/articles/O34VFBefOjQa07GHdxFZ)).
+- SLBFE, the government bureau that licenses these agencies, says **most foreign-job ads on social media are fake** and were never approved ([Hiru News](https://hirunews.lk/en/428087/increase-in-foreign-job-scams-via-social-media)).
+- A **fake SLBFE website** asked job seekers for their NIC numbers and personal details ([Daily Mirror](https://www.dailymirror.lk/recomended-news/Fake-website-misuses-Foreign-Bureau-name-to-collect-job-seekers-personal-data/277-351079)).
+- Two people were arrested over a scam of nearly **Rs. 200 million** that promised hotel jobs in Europe. The agency reportedly held a valid SLBFE licence ([Ada Derana](https://www.adaderana.lk/news.php?nid=113373)). **A licence alone does not protect the worker's money.**
+
+## Key features
+
+| Problem | Feature | How |
+|---|---|---|
+| People can't tell real jobs from fake ones | **Check.** SLBFE signs each licence and job. A QR code or job number shows ✅ or ⚠️ | Cardano tokens held in a registry contract |
+| People forward ads instead of checking them | **Telegram bot.** Send the ad or a screenshot and get ✅, 🟡 or ⚠️ in your language | AI reads the ad; fixed rules and the registry decide |
+| Fees are paid first and lost | **Pay safely.** The fee is locked: 30% to the agency at visa, the rest at departure. If the worker hasn't left by the deadline, they take back what is still locked | Cardano escrow contract |
+| Workers fear revenge if they complain | **Report safely.** Only someone who really paid can report, once per agency, and nobody can see who it was | Zero-knowledge proof on Midnight |
+
+## Target audience, and who pays
+
+| Who | What they get | Pays |
+|---|---|---|
+| Job seekers and families | Check jobs, protected fees, safe reports | Free |
+| Licensed agencies | Proof that their ads are real, so they win customers back from scammers | A small badge fee (pilot) |
+| SLBFE | Fewer scams, instant suspensions, a public record | Operator, from licensing income |
+| Employers, banks, job sites | Automatic checks of jobs and agencies | Pay per check (later) |
+
+**Running cost:** one full payment (lock, visa, departure) cost **0.70 test ADA** in network fees, measured on Preprod. The rest is ordinary hosting.
+
+**Getting adopted:** JobSafe can start with a few volunteer agencies, before any government decision. SLBFE joins in a later pilot, and licence renewal is the natural moment to make it standard. Details, assumptions and risks: [docs/adoption-brief.md](docs/adoption-brief.md).
+
+## Why blockchain, and why two of them
+
+- **Why not a normal SLBFE database?** Scammers already copy SLBFE's website. A signature on Cardano can be checked without trusting any website, ours included.
+- **Why Cardano for the fee?** After the deadline the worker takes the money back with their own wallet, without asking the agency or us. SLBFE can settle a dispute, but the contract only lets the money go to the worker or the agency, never to SLBFE or JobSafe.
+- **Why Midnight for reports?** A public chain would show who complained. Midnight proves "this person really paid this agency, and has not reported before" without showing who.
+- **Why AI?** Scam ads are messy pictures in three languages. The AI only *reads* the ad. It never decides, so an ad that says "this job is verified" changes nothing.
+
+## Technical overview
+
+```mermaid
+flowchart LR
+  W[Job seeker] & A[Agency] & S[SLBFE officer] --> FE[Web app<br/>React]
+  T[Telegram user] --> BOT[AI bot<br/>Python]
+  BOT --> BE
+  FE --> BE[Backend<br/>Node + Mesh]
+  BE --> DB[(Supabase)]
+  BE -- reads via Koios --> CH
+  FE -- signed in the user's wallet --> CH
+  FE -- proof made through Lace --> MN
+  subgraph CH[Cardano Preprod]
+    TOK[Licence and job tokens]
+    REG[Registry]
+    ESC[Fee escrow]
+  end
+  subgraph MN[Midnight]
+    CMP[Anonymous reports]
+  end
 ```
-contracts/aiken      Cardano validators (Aiken)
-contracts/midnight   Midnight complaints contract (Compact)
-backend              Node/TS API + Mesh tx builders
-ai-bot               FastAPI AI service + Telegram bot
-frontend             React + Vite portals
-scripts              Preprod seed script
-docs                 Architecture, adoption brief, demo script
-```
 
-## Try it (Docker only, no keys)
+The backend only **prepares** transactions. Every signature is made in the user's own wallet. Step-by-step flows and contract rules: [docs/architecture.md](docs/architecture.md). Every design decision and its reason: [DECISIONS.md](DECISIONS.md).
 
-```powershell
+![The SLBFE officer desk](docs/img/slbfe.png)
+
+## Setup: try it in one command
+
+You need only [Docker](https://www.docker.com/products/docker-desktop/).
+
+```bash
+git clone https://github.com/CoinCeylon/JobSafe.git
+cd JobSafe
 docker compose up --build
 ```
 
-Open <http://localhost:5173/verify/JOB-2026-001>. Without a `.env` file you get sample data, and nothing is on-chain. The ad checker is at <http://localhost:8000/docs>.
+| Open | What you see |
+|---|---|
+| <http://localhost:5173/verify/JOB-2026-001> | An approved job |
+| <http://localhost:5173/verify/JOB-2026-999> | A job nobody approved |
+| <http://localhost:5173/verify/JOB-2026-001?lang=si> | The same page in Sinhala (`ta` for Tamil) |
+| <http://localhost:8000/docs> | The ad checker: open `POST /check`, then **Try it out** |
 
-With a filled-in `.env`, the same command runs against Preprod and starts the Telegram bot. Run the bot on one computer only.
+This uses made-up sample data and needs no keys. Nothing is on-chain in this mode.
 
-## Quick start (dev)
+## Setup: run it on Preprod
 
-1. `cp .env.example .env` and fill in values (never commit `.env`). Setup steps: [docs/phase0-setup-guide.md](docs/phase0-setup-guide.md).
-2. `pnpm install`: also installs the pinned Aiken compiler (`pnpm aiken --version`).
-3. `pnpm contracts:check`: Aiken tests.
-4. `pnpm test:backend`: backend tests (offline, no keys needed).
-5. `pnpm dev:backend`: API on `localhost:4000` ([endpoints](backend/README.md)).
-6. `pnpm seed`: demo licences, jobs and escrows on Preprod (needs the test wallet in `.env`; chain data via Koios, no key).
-7. `pnpm e2e`: the whole demo on Preprod, checked step by step ([list](docs/e2e-checklist.md)). Run it after `pnpm seed`.
-8. `docker compose up -d proof-server`: Midnight proof server on `localhost:6300`.
-9. `pnpm demo:backend` + `pnpm dev:bot`: the AI bot with sample data and no chain ([details](ai-bot/README.md)). Needs [uv](https://docs.astral.sh/uv/).
-10. `pnpm dev:web`: web app on `localhost:5173` ([details](frontend/README.md)). Works with `pnpm dev:backend` (Preprod) or `pnpm demo:backend` (sample data).
-11. `pnpm --filter @jobsafe/midnight test`: Midnight complaints contract tests ([details](contracts/midnight/README.md)).
+1. Copy `.env.example` to `.env` and fill it in. Guide: [docs/phase0-setup-guide.md](docs/phase0-setup-guide.md). Never commit `.env`.
 
-Networks: Cardano **Preprod** and Midnight **Preprod** only.
+   | Setting | For |
+   |---|---|
+   | `SLBFE_PKH` | Key hash of the wallet that acts as SLBFE. Turns the chain on |
+   | `SLBFE_TEST_MNEMONIC` | Test wallet for the sample data and the demo test. **Test funds only** |
+   | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database ([tables](backend/README.md)). Empty = kept in memory |
+   | `TELEGRAM_BOT_TOKEN` | Starts the Telegram bot |
+   | `AI_PROVIDER`, `AI_API_KEY` | `gemini` or `anthropic` to read pictures. `mock` works without a key, for text ads only |
+   | `MIDNIGHT_CONTRACT_ADDRESS` | Shown on the SLBFE desk after **Deploy contract** |
+
+2. Start everything, then add the sample licences, jobs and payments. This needs [Node 24](https://nodejs.org) and [pnpm](https://pnpm.io):
+
+   ```bash
+   docker compose up --build -d
+   pnpm install
+   pnpm seed
+   ```
+
+3. Optional, for anonymous reports: `pnpm --filter @jobsafe/midnight compact` builds the proof files (54 MB). Then follow [frontend/README.md](frontend/README.md#anonymous-reports).
+
+To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [Lace](https://www.lace.io), set to **Preprod**. For development without Docker, see the READMEs in [backend](backend/README.md), [frontend](frontend/README.md), [ai-bot](ai-bot/README.md), [contracts/aiken](contracts/aiken/README.md) and [contracts/midnight](contracts/midnight/README.md).
+
+## Live on Cardano Preprod
+
+| What | Link |
+|---|---|
+| Fee escrow contract | [`addr_test1wr8pl8cz…f7sm46`](https://preprod.cardanoscan.io/address/addr_test1wr8pl8cz6shu02gnuvnpu5jn4xkzh39vvr7y7tselljpurcf7sm46) |
+| Registry contract | [`addr_test1wrr56wn2…wvvr0l`](https://preprod.cardanoscan.io/address/addr_test1wrr56wn2zkng43nz44t06d2eumxqa0ttc0g3ulcqj4dz54qwvvr0l) |
+| Token policy | `8167e6e6cf474c5f963c4d69d8e11a047846d261c7cdac7c3c9f28fc` |
+| Licence issued | [`6f94addc…`](https://preprod.cardanoscan.io/transaction/6f94addca705a90a97670519806852714670d895ff0378be0cdcc0f4a247c333) |
+| Job approved | [`27068f0a…`](https://preprod.cardanoscan.io/transaction/27068f0a85146ccd8600770198635bf4c72051c49c84aeb5455fea8f5e6499c9) |
+| Fee locked | [`fe6a2b94…`](https://preprod.cardanoscan.io/transaction/fe6a2b9414107f5c64acc2b531df110dca89177de8c8d3e5355917dea914e148) |
+| Visa recorded, agency gets 30% | [`c7c99d33…`](https://preprod.cardanoscan.io/transaction/c7c99d3304278f1139a1c436c60131081f1edee7e1196dd9c57cf8ced60a9e9a) |
+| Departure recorded, agency gets the rest | [`9e1b0241…`](https://preprod.cardanoscan.io/transaction/9e1b0241d9bc4941bc695c026058cc89117de2e4f557994603336a70833ea44d) |
+| Refund after the deadline | [`d0a9b176…`](https://preprod.cardanoscan.io/transaction/d0a9b176158e77d557797af3c78febc3e3548c7c0c369b0939531b1094ad356e) |
+
+**Midnight:** the reports contract is not on Preprod yet. The full flow was tested on a private Midnight network (see below).
+
+## Tests
+
+| What | Result | Run |
+|---|---|---|
+| Cardano contracts | 26 of 26 | `pnpm contracts:check` |
+| Midnight contract | 9 of 9 | `pnpm --filter @jobsafe/midnight test` |
+| Backend | 62 of 62 | `pnpm test:backend` |
+| Web app | 8 of 8 | `pnpm test:web` |
+| AI bot | 59 of 59 | `pnpm test:bot` |
+| Whole demo on real Preprod | 14 of 14, twice in a row | `pnpm e2e` |
+| AI ad reading (Gemini) | 23 of 23 right, no bad ad called ✅ | [docs/ai-eval.md](docs/ai-eval.md) |
+
+`pnpm e2e` also tries two things that must fail: a worker recording their own visa, and a refund before the deadline. Both were refused. What was tested by hand: [docs/e2e-checklist.md](docs/e2e-checklist.md).
+
+## What is not done yet
+
+- **Wallet:** the web pages were tested with a stand-in that signs like a browser wallet, not yet with the real Lace extension.
+- **Midnight:** the report flow works on a private network with a stand-in for Lace: one report is counted, a second is refused. It has not run on Preprod.
+- **AI:** the 23 test ads were written by us. Accuracy on real ads will be different.
+- **Translations:** the Sinhala and Tamil texts are machine-written and need a native speaker's check.
+- **One SLBFE key:** today one key can approve, suspend and settle disputes. A real service needs several officers to sign together. See the [roadmap](docs/adoption-brief.md#roadmap).
+- **No outside security audit.** The agencies and jobs in the sample data are made up.
 
 ## License
 
