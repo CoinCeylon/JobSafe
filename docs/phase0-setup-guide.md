@@ -26,7 +26,7 @@ Copy-Item .env.example .env
    - Paste your `addr_test1…` address → **Request funds**.
    - The faucet allows about one request per address per day. Ask early.
 6. Wait 1–2 minutes until test ADA shows in Lace.
-7. **Collateral** (needed to sign any smart-contract transaction): **Settings → Collateral → Set collateral**, then confirm. Lace reserves 5 tADA for it. If you can't find it, Lace will also prompt you the first time a dApp asks for collateral.
+7. **Collateral** (needed to sign any smart-contract transaction): **Settings → Account management → your Cardano account → Collateral → Set collateral** (once for each wallet), then confirm. Lace reserves 5 tADA for it. If you can't find it, Lace will also prompt you the first time a dApp asks for collateral.
 
 ### 2b. One member: the shared "SLBFE" test wallet
 

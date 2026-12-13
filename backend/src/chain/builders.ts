@@ -43,7 +43,7 @@ const lovelaceOf = (u: UTxO) =>
   Number(u.output.amount.find((a) => a.unit === "lovelace")?.quantity ?? 0);
 
 function needCollateral(w: WalletCtx): UTxO {
-  if (!w.collateral) throw new BuildError("Wallet has no collateral set. In Lace: Settings → Collateral.");
+  if (!w.collateral) throw new BuildError("Wallet has no collateral set. In Lace: Settings → Account management → Cardano → Collateral.");
   return w.collateral;
 }
 

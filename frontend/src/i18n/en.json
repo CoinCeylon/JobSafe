@@ -125,7 +125,7 @@
   "error.refused": "The wallet didn't allow this site. Open it, choose “Authorize”, then try again.",
   "error.cancelled": "You cancelled the signature. Nothing was sent. Try again when you're ready.",
   "error.empty": "This wallet has no test ADA. Get some from the Cardano faucet, then try again.",
-  "error.collateral": "Set collateral in your wallet first (Lace: Settings, Collateral), then try again.",
+  "error.collateral": "Your wallet has no collateral yet. In Lace: Settings → Account management → Cardano → Collateral. It sets aside 5 ADA once. Then try again.",
   "error.offline": "Can't reach JobSafe. Check your internet and try again. Don't pay anyone until you have checked.",
   "error.slow": "Sent, but the network is slow to confirm. Don't send it again. Check the receipt in a few minutes.",
   "error.failed": "That didn't work.",
