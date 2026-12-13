@@ -4,7 +4,7 @@
 //
 // Not covered, because it needs a person: clicking in Lace, Telegram itself, and the Midnight steps (5 and 9).
 // The two ads need the AI service (`pnpm dev:ai`); without it they are skipped.
-import { API, type Actor, act, actors, api, lovelace, provider } from "./preprod.js";
+import { API, type Actor, act, actors, api, lovelace, provider, signIn } from "./preprod.js";
 
 const JOB = "JOB-2026-001";
 const LICENCE = "JS-LIC-1001";
@@ -54,6 +54,12 @@ async function main() {
   check(v.verdict === "VERIFIED", `${JOB} → ${v.verdict}`);
   check(v.advanced.job.onChain && v.advanced.licence.onChain, "job and licence are read from the chain");
 
+  console.log("\n3b. Sign-in");
+  check((await api("GET", "/api/escrows")).status === 401, "without signing in, the payment list is closed");
+  check((await api("GET", "/api/escrows", undefined, slbfe)).status === 200, "the SLBFE wallet opens it");
+  await signIn(agency);
+  check((await api("POST", `/api/job-orders/${JOB}/reject`, { reason: "not allowed" }, agency)).status === 403, "an agency cannot decide about jobs");
+
   console.log("\n4. Worker pays the fee");
   const e = await fund(Date.now() + 14 * 86_400_000);
   check((await stage(e.escrow_id)) === "Funded", `${e.escrow_id} is Funded`);
@@ -84,6 +90,12 @@ async function main() {
     await setLicence("Active"); // always put the demo data back
   }
   check((await verdict()).verdict === "VERIFIED", "after lifting the suspension it is verified again");
+
+  console.log("\n11. Activity log");
+  const activity = (await api("GET", "/api/activity", undefined, slbfe)).json;
+  const mine = activity.entries.filter((x: { subject: string }) => x.subject === e.escrow_id).map((x: { action: string }) => x.action);
+  check(["fee_locked", "visa_recorded", "departure_recorded"].every((a) => mine.includes(a)), "the log has every step of the payment");
+  check(activity.broken_at === null, `the log is complete and unchanged (${activity.total} lines)`);
 }
 
 main()

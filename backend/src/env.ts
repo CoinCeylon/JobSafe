@@ -16,6 +16,7 @@ const schema = z.object({
   DB_PROVIDER: optional(z.enum(["memory", "supabase"])),
   MIDNIGHT_CONTRACT_ADDRESS: optional(z.string()),
   TELEGRAM_BOT_USERNAME: optional(z.string()),
+  SESSION_SECRET: optional(z.string().min(32, "must have at least 32 characters")),
   VITE_FRONTEND_URL: z.string().default("http://localhost:5173"),
 });
 

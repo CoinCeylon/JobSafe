@@ -13,7 +13,9 @@ import type { Escrow } from "../chain/data.js";
 import { explorer, findEscrow } from "../chain/read.js";
 import type { Deps } from "../deps.js";
 import type { EscrowRow } from "../db/types.js";
+import { need, sessionOf } from "../auth.js";
 import { HttpError, notFound, walletBody } from "../http.js";
+import { prepared } from "../prepared.js";
 import { jobState } from "./verify.js";
 
 const DAY = 86_400_000;
@@ -50,16 +52,26 @@ export function escrowRoutes(deps: Deps) {
     return agency.address;
   }
 
+  /** Who the worker is stays on the server: it is needed only to build transactions. */
+  const shown = ({ worker_address: _a, worker_pkh: _p, ...row }: EscrowRow) => row;
+
+  // SLBFE sees every payment, an agency its own, a worker the ones made with their wallet.
   r.get("/escrows", async (req, res) => {
-    const q = z.object({ worker_pkh: z.string().optional(), job_order_id: z.string().optional(), stage: z.string().optional() }).parse(req.query);
-    res.json(await repo.list("escrows", Object.fromEntries(Object.entries(q).filter(([, v]) => v))));
+    const { worker_pkh } = z.object({ worker_pkh: z.string().regex(/^[0-9a-f]{56}$/).optional() }).parse(req.query);
+    if (worker_pkh) return void res.json((await repo.list("escrows", { worker_pkh })).map(shown));
+    const s = sessionOf(res);
+    if (!s) throw new HttpError(401, "Please sign in with your wallet first");
+    const all = await repo.list("escrows");
+    if (s.role === "slbfe") return void res.json(all.map(shown));
+    const mine = new Set((await repo.list("job_orders", { licence_no: s.licence_no! })).map((j) => j.id));
+    res.json(all.filter((e) => mine.has(e.job_order_id)).map(shown));
   });
 
   r.get("/escrows/:id", async (req, res) => {
     const row = await repo.get("escrows", req.params.id);
     if (!row) throw notFound("Escrow");
     res.json({
-      ...row,
+      ...shown(row),
       refund_opens_at: Number(row.deadline) + 60_000,
       links: row.tx_hashes.map((t) => ({ ...t, url: explorer.tx(t.txHash) })),
     });
@@ -100,30 +112,40 @@ export function escrowRoutes(deps: Deps) {
     };
     const unsignedTx = await buildFund(deps.chain(), toEscrow(row), b);
     await repo.insert("escrows", row);
+    prepared(deps, unsignedTx, `escrow:${id}:fund`);
     res.json({ unsignedTx, escrow_id: row.id });
   });
 
   r.post("/escrows/:id/build-visa", async (req, res) => {
+    need(res, "slbfe");
     const w = walletBody.parse(req.body);
     const l = await live(req.params.id);
     if (l.escrow.stage !== "Funded") throw new HttpError(409, "Visa already recorded");
-    res.json({ unsignedTx: await buildReleaseVisa(l.chain, l.utxo, l.escrow, await agencyAddress(l.row), w) });
+    const unsignedTx = await buildReleaseVisa(l.chain, l.utxo, l.escrow, await agencyAddress(l.row), w);
+    prepared(deps, unsignedTx, `escrow:${l.row.id}:visa`);
+    res.json({ unsignedTx });
   });
 
   r.post("/escrows/:id/build-departure", async (req, res) => {
+    need(res, "slbfe");
     const w = walletBody.parse(req.body);
     const l = await live(req.params.id);
     if (l.escrow.stage !== "VisaIssued") throw new HttpError(409, "Record the visa first");
-    res.json({ unsignedTx: await buildReleaseDeparture(l.chain, l.utxo, l.escrow, await agencyAddress(l.row), w) });
+    const unsignedTx = await buildReleaseDeparture(l.chain, l.utxo, l.escrow, await agencyAddress(l.row), w);
+    prepared(deps, unsignedTx, `escrow:${l.row.id}:departure`);
+    res.json({ unsignedTx });
   });
 
   r.post("/escrows/:id/build-refund", async (req, res) => {
     const w = walletBody.parse(req.body);
     const l = await live(req.params.id);
-    res.json({ unsignedTx: await buildRefund(l.chain, l.utxo, l.escrow, w, deps.now()) });
+    const unsignedTx = await buildRefund(l.chain, l.utxo, l.escrow, w, deps.now());
+    prepared(deps, unsignedTx, `escrow:${l.row.id}:refund`);
+    res.json({ unsignedTx });
   });
 
   r.post("/escrows/:id/build-resolve", async (req, res) => {
+    need(res, "slbfe");
     const b = walletBody.extend({ to_worker: z.number().int().min(0) }).parse(req.body);
     const l = await live(req.params.id);
     const tx = await buildResolve(
@@ -134,6 +156,7 @@ export function escrowRoutes(deps: Deps) {
       { worker: l.row.worker_address, agency: await agencyAddress(l.row) },
       b,
     );
+    prepared(deps, tx, `escrow:${l.row.id}:resolve`);
     res.json({ unsignedTx: tx });
   });
 

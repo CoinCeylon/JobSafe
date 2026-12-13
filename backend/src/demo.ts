@@ -41,5 +41,6 @@ createApp({
     throw new ChainNotConfigured("Demo backend: chain is off. Use pnpm dev:backend for Preprod.");
   },
   now: Date.now,
+  demoAccess: true,
   frontendUrl: process.env.VITE_FRONTEND_URL || "http://localhost:5173",
 }).listen(port, () => console.log(`JobSafe DEMO API on http://localhost:${port} (in-memory seed data, chain off)`));

@@ -31,6 +31,7 @@ const app = createApp({
   chain,
   now: Date.now,
   frontendUrl: env.VITE_FRONTEND_URL,
+  sessionSecret: env.SESSION_SECRET,
   publicConfig: {
     slbfe_pkh: env.SLBFE_PKH,
     midnight_contract: env.MIDNIGHT_CONTRACT_ADDRESS,

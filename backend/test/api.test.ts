@@ -5,8 +5,9 @@ import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MeshWallet, OfflineFetcher, resolveTxHash, type IFetcher, type UTxO } from "@meshsdk/core";
-import { deserializeAddress, deserializeTx, toTxUnspentOutput } from "@meshsdk/core-cst";
+import { BaseAddress, checkSignature, deserializeAddress, deserializeTx, toTxUnspentOutput } from "@meshsdk/core-cst";
 import { createApp } from "../src/app.js";
+import { sessions, signedBy } from "../src/auth.js";
 import { makeScripts } from "../src/chain/scripts.js";
 import { memoryRepo } from "../src/db/memory.js";
 import { ChainNotConfigured, type Deps } from "../src/deps.js";
@@ -47,7 +48,7 @@ function confirm(tx: string) {
   return hash;
 }
 
-type Actor = { wallet: MeshWallet; address: string; body: () => object };
+type Actor = { wallet: MeshWallet; address: string; body: () => object; cookie?: string };
 async function actor(): Promise<Actor> {
   const wallet = new MeshWallet({ networkId: 0, key: { type: "mnemonic", words: MeshWallet.brew() as string[] } });
   await wallet.init();
@@ -66,22 +67,29 @@ let close = () => {};
 let slbfe: Actor, agency1: Actor, agency2: Actor, worker: Actor;
 const repo = memoryRepo();
 
-async function call(method: string, path: string, body?: object) {
+async function call(method: string, path: string, body?: object, who?: Actor) {
   const res = await fetch(base + path, {
     method,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...(who?.cookie && { cookie: who.cookie }) },
     body: body ? JSON.stringify(body) : undefined,
   });
-  return { status: res.status, json: (await res.json()) as any };
+  return { status: res.status, json: (await res.json()) as any, cookie: res.headers.get("set-cookie") };
+}
+
+async function signIn(who: Actor) {
+  const { nonce, message } = (await call("POST", "/api/auth/challenge", { address: who.address })).json;
+  const r = await call("POST", "/api/auth/sign-in", { nonce, ...(await who.wallet.signData(message, who.address)) });
+  who.cookie = r.cookie?.split(";")[0];
+  return r;
 }
 
 /** Build via API → sign with the actor's wallet → confirm → report to /tx/submitted. */
 async function act(who: Actor, method: string, path: string, body: object, report: object) {
-  const r = await call(method, path, { ...body, ...who.body() });
+  const r = await call(method, path, { ...body, ...who.body() }, who);
   expect(r.status, JSON.stringify(r.json)).toBe(200);
   await who.wallet.signTx(r.json.unsignedTx, true);
   const txHash = confirm(r.json.unsignedTx);
-  const s = await call("POST", "/api/tx/submitted", { ...report, txHash });
+  const s = await call("POST", "/api/tx/submitted", { ...report, txHash }, who);
   expect(s.status, JSON.stringify(s.json)).toBe(200);
   return r.json;
 }
@@ -97,6 +105,7 @@ beforeAll(async () => {
     },
     now: () => clock,
     frontendUrl: "http://localhost:5173",
+    publicConfig: { slbfe_pkh: pkh },
   };
   const server = createApp(deps).listen(0);
   await new Promise((r) => server.once("listening", r));
@@ -107,6 +116,54 @@ afterAll(() => close());
 
 const job1 = seed.job_orders[0];
 const tick = () => (clock += 30_000); // step past the 20 s verify cache
+
+describe("sign-in", () => {
+  it("knows the SLBFE officer by the wallet signature", async () => {
+    expect((await call("GET", "/api/auth/me")).json).toEqual({ session: null, demo: false });
+    const r = await signIn(slbfe);
+    expect(r.json).toMatchObject({ role: "slbfe", licence_no: null });
+    expect(r.cookie).toMatch(/HttpOnly; SameSite=Strict/);
+    expect((await call("GET", "/api/auth/me", undefined, slbfe)).json.session.role).toBe("slbfe");
+  });
+
+  it("lets nobody else in, and takes each code once", async () => {
+    expect((await signIn(worker)).status).toBe(403);
+    const { nonce, message } = (await call("POST", "/api/auth/challenge", { address: slbfe.address })).json;
+    const wrongKey = await worker.wallet.signData(message, worker.address);
+    expect((await call("POST", "/api/auth/sign-in", { nonce, ...wrongKey })).status).toBe(401);
+    const right = await slbfe.wallet.signData(message, slbfe.address);
+    expect((await call("POST", "/api/auth/sign-in", { nonce, ...right })).status).toBe(401);
+  });
+
+  it("is not fooled by SLBFE's payment key joined to the attacker's own stake key", async () => {
+    const attackerStake = deserializeAddress(worker.address).asBase()!.getStakeCredential();
+    const payment = deserializeAddress(slbfe.address).asBase()!.getPaymentCredential();
+    const mixed = String(BaseAddress.fromCredentials(0, payment, attackerStake).toAddress().toBech32());
+    expect(mixed).not.toBe(slbfe.address);
+    const signed = await worker.wallet.signData("hello", (await worker.wallet.getRewardAddresses())[0]!);
+    expect(await checkSignature("hello", signed, mixed)).toBe(true); // why signedBy() compares the key itself
+    expect(await signedBy("hello", mixed, signed)).toBe(false);
+  });
+
+  it("refuses a changed or old session", async () => {
+    const box = sessions("x".repeat(32));
+    const token = box.seal({ role: "agency", pkh: "", licence_no: "JS-LIC-1", name: "A", exp: 1000 });
+    expect(box.open(token, 999)?.role).toBe("agency");
+    expect(box.open(token, 1000)).toBeNull();
+    const forged = Buffer.from(JSON.stringify({ role: "slbfe", exp: 9e15 })).toString("base64url");
+    expect(box.open(`${forged}.${token.split(".")[1]}`, 1)).toBeNull();
+    expect(sessions("y".repeat(32)).open(token, 999)).toBeNull();
+  });
+
+  it("keeps the officer's steps and lists for the officer", async () => {
+    for (const path of ["/api/licences", "/api/job-orders/X/approve", "/api/job-orders/X/reject", "/api/escrows/X/build-visa", "/api/escrows/X/build-departure", "/api/escrows/X/build-resolve"])
+      expect((await call("POST", path, worker.body())).status, path).toBe(401);
+    expect((await call("PATCH", "/api/licences/X/status", worker.body())).status).toBe(401);
+    for (const path of ["/api/escrows", "/api/activity", "/api/complaints"]) expect((await call("GET", path)).status, path).toBe(401);
+    expect((await call("POST", "/api/tx/submitted", { kind: "job", id: "X", txHash: hex64() })).status).toBe(401);
+    expect((await call("POST", "/api/auth/demo", { role: "slbfe" })).status).toBe(404);
+  });
+});
 
 describe("SLBFE registry", () => {
   it("issues licences and suspends one", async () => {
@@ -119,9 +176,32 @@ describe("SLBFE registry", () => {
     expect((await call("GET", `/api/verify/licence/${l2.licence_no}`)).json.status).toBe("Suspended");
   });
 
+  it("an agency signs in and can send jobs only in its own name", async () => {
+    expect((await signIn(agency1)).json).toMatchObject({ role: "agency", licence_no: "JS-LIC-1001" });
+    await signIn(agency2);
+    const jo = { employer: "X Co", country: "UAE", job_title: "Driver", salary: 2500, currency: "AED", fee_cap: 250000 };
+    expect((await call("POST", "/api/job-orders", jo)).status).toBe(401);
+    expect((await call("POST", "/api/job-orders", jo, slbfe)).status).toBe(403);
+    const sent = await call("POST", "/api/job-orders", { ...jo, id: "JOB-NAME-1", licence_no: "JS-LIC-1001" }, agency2);
+    expect(sent.json.licence_no).toBe("JS-LIC-1002");
+    expect((await call("PATCH", "/api/licences/JS-LIC-1002/status", { status: "Active", ...agency2.body() }, agency2)).status).toBe(403);
+  });
+
+  it("SLBFE rejects a job with a reason that only the agency sees", async () => {
+    const id = "JOB-NAME-1";
+    expect((await call("POST", `/api/job-orders/${id}/reject`, { reason: "" }, slbfe)).status).toBe(400);
+    expect((await call("POST", `/api/job-orders/${id}/reject`, { reason: "The employer is not known to our embassy." }, slbfe)).json.status).toBe("Rejected");
+    expect((await call("POST", `/api/job-orders/${id}/approve`, slbfe.body(), slbfe)).status).toBe(409);
+    const seen = async (who?: Actor) => (await call("GET", "/api/job-orders", undefined, who)).json.find((j: { id: string }) => j.id === id);
+    expect((await seen(agency2)).review_note).toMatch(/embassy/);
+    expect(await seen(agency1)).toBeUndefined();
+    expect(await seen()).toBeUndefined();
+    expect((await call("GET", `/api/job-orders/${id}`)).json.review_note).toBeUndefined();
+  });
+
   it("agency submits a job order, SLBFE approves it", async () => {
     const { status: _s, fee_currency: _c, ...jo } = job1;
-    const created = await call("POST", "/api/job-orders", { ...jo, fee_lovelace: 10_000_000 });
+    const created = await call("POST", "/api/job-orders", { ...jo, fee_lovelace: 10_000_000 }, agency1);
     expect(created.status).toBe(201);
     expect(created.json.status).toBe("Pending");
     tick();
@@ -130,8 +210,8 @@ describe("SLBFE registry", () => {
   });
 
   it("refuses to approve a job for a suspended agency", async () => {
-    await call("POST", "/api/job-orders", { id: "JOB-GG-1", licence_no: "JS-LIC-1002", employer: "X Co", country: "UAE", job_title: "Driver", salary: 2500, currency: "AED", fee_cap: 250000 });
-    const r = await call("POST", "/api/job-orders/JOB-GG-1/approve", slbfe.body());
+    await call("POST", "/api/job-orders", { id: "JOB-GG-1", licence_no: "JS-LIC-1002", employer: "X Co", country: "UAE", job_title: "Driver", salary: 2500, currency: "AED", fee_cap: 250000 }, agency2);
+    const r = await call("POST", "/api/job-orders/JOB-GG-1/approve", slbfe.body(), slbfe);
     expect(r.status).toBe(409);
   });
 });
@@ -187,7 +267,8 @@ describe("browser wallet (raw CIP-30 data)", () => {
     const built = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, escrow_id: "ESC-0A1B2C3D", ...raw(worker) });
     expect(built.status, JSON.stringify(built.json)).toBe(200);
     expect(built.json.escrow_id).toBe("ESC-0A1B2C3D");
-    expect((await call("GET", "/api/escrows/ESC-0A1B2C3D")).json.worker_address).toBe(worker.address);
+    expect((await repo.get("escrows", "ESC-0A1B2C3D"))!.worker_address).toBe(worker.address);
+    expect((await call("GET", "/api/escrows/ESC-0A1B2C3D")).json).not.toHaveProperty("worker_address");
     const witnessSet = await worker.wallet.signTx(built.json.unsignedTx, true, false);
     const { signedTx } = (await call("POST", "/api/tx/assemble", { unsignedTx: built.json.unsignedTx, witnessSet })).json;
     expect(resolveTxHash(signedTx)).toBe(resolveTxHash(built.json.unsignedTx));
@@ -218,7 +299,7 @@ describe("escrow over the API", () => {
     await call("POST", "/api/tx/submitted", { kind: "escrow", id: escrowId, action: "fund", txHash: confirm(built.json.unsignedTx) });
     expect((await call("GET", `/api/escrows/${escrowId}`)).json.stage).toBe("Funded");
 
-    expect((await call("POST", `/api/escrows/${escrowId}/build-departure`, slbfe.body())).status).toBe(409);
+    expect((await call("POST", `/api/escrows/${escrowId}/build-departure`, slbfe.body(), slbfe)).status).toBe(409);
     await act(slbfe, "POST", `/api/escrows/${escrowId}/build-visa`, {}, { kind: "escrow", id: escrowId, action: "visa" });
     await act(slbfe, "POST", `/api/escrows/${escrowId}/build-departure`, {}, { kind: "escrow", id: escrowId, action: "departure" });
     const e = (await call("GET", `/api/escrows/${escrowId}`)).json;
@@ -238,6 +319,11 @@ describe("escrow over the API", () => {
     expect(early.json.error).toMatch(/Refund opens/);
 
     clock += 2 * 3_600_000;
+    // Built, but never sent: "refunded" must not be believed.
+    const unsent = await call("POST", `/api/escrows/${id}/build-refund`, worker.body());
+    const told = await call("POST", "/api/tx/submitted", { kind: "escrow", id, action: "refund", txHash: resolveTxHash(unsent.json.unsignedTx) });
+    expect(told.status).toBe(409);
+    expect((await call("POST", "/api/tx/submitted", { kind: "escrow", id, action: "refund", txHash: hex64() })).json.error).toMatch(/not prepared/);
     await act(worker, "POST", `/api/escrows/${id}/build-refund`, {}, { kind: "escrow", id, action: "refund" });
     expect((await call("GET", `/api/escrows/${id}`)).json.stage).toBe("Refunded");
   });
@@ -245,13 +331,44 @@ describe("escrow over the API", () => {
   it("records the SLBFE Midnight registration for an escrow with a commitment", async () => {
     const built = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, commitment: "cd".repeat(32), ...worker.body() });
     const id = built.json.escrow_id;
-    expect((await call("POST", "/api/tx/submitted", { kind: "midnight_register", id, txHash: "midnight-tx-001" })).status).toBe(200);
+    expect((await call("POST", "/api/tx/submitted", { kind: "midnight_register", id, txHash: "midnight-tx-001" }, slbfe)).status).toBe(200);
     expect((await call("GET", `/api/escrows/${id}`)).json).toMatchObject({ commitment: "cd".repeat(32), midnight_tx: "midnight-tx-001" });
   });
 
   it("agency score counts escrows and refunds", async () => {
     const s = (await call("GET", "/api/agencies/JS-LIC-1001/score")).json;
     expect(s).toMatchObject({ escrows: 2, departed: 1, refunds: 1 });
+  });
+});
+
+describe("who sees what", () => {
+  it("lists payments for SLBFE, the agency concerned and the worker's own wallet", async () => {
+    const list = async (path: string, who?: Actor) => (await call("GET", path, undefined, who)).json as { id: string }[];
+    const all = await list("/api/escrows", slbfe);
+    expect(all.length).toBeGreaterThan(2);
+    expect(await list("/api/escrows", agency1)).toHaveLength(all.length);
+    expect(await list("/api/escrows", agency2)).toHaveLength(0);
+    expect(JSON.stringify(all)).not.toContain(worker.address);
+    const pkh = (await import("../src/chain/builders.js")).pkhOf(worker.address);
+    expect(await list(`/api/escrows?worker_pkh=${pkh}`)).toHaveLength(all.length);
+  });
+
+  it("writes down who did what, shows each person their part, and notices a change", async () => {
+    const log = (await call("GET", "/api/activity", undefined, slbfe)).json;
+    const actions = log.entries.map((x: { action: string }) => x.action);
+    expect(actions).toEqual(expect.arrayContaining(["signed_in", "licence_issued", "licence_suspended", "job_submitted", "job_rejected", "job_approved", "fee_locked", "visa_recorded", "departure_recorded", "fee_returned", "reports_on"]));
+    expect(log.broken_at).toBeNull();
+    const theirs = (await call("GET", "/api/activity", undefined, agency2)).json.entries;
+    expect(theirs.every((x: { licence_no: string }) => x.licence_no === "JS-LIC-1002")).toBe(true);
+    const open = (await call("GET", "/api/activity/public")).json;
+    expect(new Set(open.map((x: { action: string }) => x.action))).toEqual(new Set(["licence_issued", "licence_suspended", "job_approved"]));
+    expect(open[0]).not.toHaveProperty("note");
+
+    const row = (await repo.get("activity", 3 as never)) ?? (await repo.list("activity"))[2]!;
+    await repo.update("activity", String(row.n), { subject: "JS-LIC-9999" });
+    expect((await call("GET", "/api/activity", undefined, slbfe)).json.broken_at).toBe(3);
+    await repo.update("activity", String(row.n), { subject: row.subject });
+    expect((await call("GET", "/api/activity", undefined, slbfe)).json.broken_at).toBeNull();
   });
 });
 
@@ -264,6 +381,8 @@ describe("complaints and offline mode", () => {
     const spam = { licence_no: "JS-LIC-1001", category: "other", body: "Trying to raise the count." };
     expect((await call("POST", "/api/complaints", { ...spam, midnight_tx: "midnight-tx-900" })).status).toBe(409);
     expect((await call("POST", "/api/complaints", spam)).status).toBe(400);
+    expect((await call("GET", "/api/complaints", undefined, agency1)).status).toBe(403);
+    expect((await call("GET", "/api/complaints", undefined, slbfe)).json[0]).toMatchObject({ category: "overcharging", body: "Asked for extra cash at the office." });
   });
 
   it("falls back to the database when the chain is not configured", async () => {

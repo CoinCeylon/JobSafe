@@ -9,6 +9,7 @@ export function memoryRepo(): Repo {
     escrows: new Map(),
     complaints: new Map(),
     bot_checks: new Map(),
+    activity: new Map(),
   };
   const clone = <V>(v: V): V => structuredClone(v);
   return {
