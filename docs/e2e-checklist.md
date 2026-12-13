@@ -32,4 +32,8 @@ Also by hand: Lace on the wrong network (clear message), and a cancelled signatu
 | 13 Dec 2026 | Steps 5 and 9 on a private Midnight network, with a stand-in for Lace | Count 1 on Midnight, second report refused |
 | 13 Dec 2026 | Fresh clone, no `.env`: `docker compose up --build`, then every README test | All pass, about 3 minutes (Docker images already downloaded) |
 | 14 Dec 2026 | Steps 4 and 6 with the real Lace on Preprod | Pass. Found and fixed: the app asked Lace for collateral in the wrong format |
+| 14 Dec 2026 | Step 8 with the real Lace on Preprod | Pass |
+| 14 Dec 2026 | `pnpm e2e` with sign-in and activity log, on Preprod | 20 of 20 |
+| 14 Dec 2026 | Sign in, pay, record visa and departure by clicking through the new pages on Preprod, with a stand-in for Lace | Pass |
+| | Sign in with the real Lace | Not done yet |
 | | Steps 5 and 9 on Preprod with Lace | Not done yet |
