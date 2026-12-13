@@ -1,5 +1,6 @@
 """What we pull out of a job ad. Field names match the backend's POST /api/bot/check."""
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, field_validator
@@ -43,7 +44,10 @@ class JobAd(BaseModel):
     @field_validator("licence_no", "job_order_id")
     @classmethod
     def _clean_id(cls, v: str | None) -> str | None:
-        return (v or "").strip().upper() or None
+        # Models sometimes copy the label too ("SLBFE JS-LIC-1001"); the id is the part with the digits.
+        v = re.sub(r"\s*-\s*", "-", (v or "").upper())
+        m = re.search(r"[A-Z0-9/-]*\d[A-Z0-9/-]*", v)
+        return m.group() if m else None
 
     @field_validator("country")
     @classmethod

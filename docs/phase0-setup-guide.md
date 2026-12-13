@@ -83,8 +83,11 @@ You should get JSON with a `block_height`. If we ever hit rate limits, get a fre
 
 Without a key the bot still checks **text** ads with offline rules.
 
-1. Sign in at <https://platform.claude.com> (a separate account from claude.ai), add a small credit, and create an API key.
-2. In `.env`: `AI_PROVIDER=anthropic` and `AI_API_KEY=...`.
+1. Open <https://aistudio.google.com/apikey>, sign in with Google and create an API key. The free tier is enough for the demo.
+2. In `.env`: `AI_PROVIDER=gemini` and `AI_API_KEY=...`. The model is `gemini-3.1-flash-lite`.
+3. On the free tier Google may use what is sent to improve its products. Test with made-up or blurred ads, not people's documents.
+
+Claude also works: `AI_PROVIDER=anthropic` with a key from <https://platform.claude.com>.
 
 **Check:** the Koios curl returns a block; Supabase URL and service_role key are in `.env` and the tables exist; the bot exists and appears in Telegram search.
 

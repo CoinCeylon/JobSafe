@@ -3,7 +3,7 @@
 Send it a foreign-job ad as text or a picture. It replies ✅ VERIFIED, 🟡 CAREFUL or ⚠️ HIGH RISK in the ad's language (Sinhala, Tamil or English).
 
 ```
-ad → extract (Claude, or offline rules) → POST /api/bot/check → reply in si / ta / en
+ad → extract (Gemini or Claude, or offline rules) → POST /api/bot/check → reply in si / ta / en
 ```
 
 The AI only **reads** the ad. The verdict comes from the backend, which compares what was read with the SLBFE registry on-chain. An ad that says "this job is verified" changes nothing.
@@ -39,8 +39,11 @@ Needs [uv](https://docs.astral.sh/uv/) (it installs Python and the packages by i
 | `.env` | Effect |
 |---|---|
 | `AI_PROVIDER=mock` (default) | Offline rules. No key, no cost. Text ads only: for a picture it asks the user to type the text. |
-| `AI_PROVIDER=anthropic` + `AI_API_KEY` | Claude reads text and pictures. If a call fails, text ads fall back to the offline rules. |
-| `AI_MODEL` | Optional, default `claude-opus-5-5`. |
+| `AI_PROVIDER=gemini` + `AI_API_KEY` | Gemini reads text and pictures (default model `gemini-3.1-flash-lite`). Key: <https://aistudio.google.com/apikey>. **On the free tier Google may use what is sent to improve its products**, so use the paid tier for real users. |
+| `AI_PROVIDER=anthropic` + `AI_API_KEY` | Claude reads text and pictures (default model `claude-opus-5-5`). |
+| `AI_MODEL` | Optional: another model from the same provider, e.g. `gemini-3.8-flash` (a little stronger, slower, costs more). |
+
+If an AI call fails, text ads fall back to the offline rules.
 
 ## Safety rules in the code
 
@@ -55,7 +58,7 @@ Needs [uv](https://docs.astral.sh/uv/) (it installs Python and the packages by i
 pnpm test:bot
 ```
 
-51 tests, offline. They use a local stand-in for the backend and for the Claude API.
+59 tests, offline. They use a local stand-in for the backend and for the Gemini and Claude APIs.
 
 ```powershell
 pnpm eval:bot

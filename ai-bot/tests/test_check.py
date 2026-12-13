@@ -1,4 +1,4 @@
-"""The whole path: ad -> extraction -> backend -> reply, with a fake backend and a fake Claude API."""
+"""The whole path: ad -> extraction -> backend -> reply, with a fake backend and fake AI APIs."""
 
 import asyncio
 import json
@@ -15,12 +15,13 @@ from app.check import check
 from .conftest import ADS
 
 FAKE, REAL = (next(a for a in ADS if a["id"] == i) for i in ("en-07", "en-01"))
+GEMINI = "/v1/models/gemini-3.1-flash-lite:generateContent"
 HIGH = {"verdict": "HIGH_RISK", "reasons": ["Agency licence not found or not active"], "reason_codes": ["licence_not_active"]}
 
 
 @pytest.fixture
 def server(monkeypatch):
-    """One local server playing both the backend and api.anthropic.com. Set .replies[path] = (status, json)."""
+    """One local server playing the backend, api.anthropic.com and the Gemini API. Set .replies[path] = (status, json)."""
     state = SimpleNamespace(replies={"/api/bot/check": (200, HIGH)}, seen=[])
 
     class Handler(BaseHTTPRequestHandler):
@@ -43,6 +44,7 @@ def server(monkeypatch):
     state.url = f"http://127.0.0.1:{srv.server_port}"
     monkeypatch.setenv("BACKEND_URL", state.url)
     monkeypatch.setenv("ANTHROPIC_BASE_URL", state.url)
+    monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", state.url)
     yield state
     srv.shutdown()
     srv.server_close()
@@ -57,6 +59,17 @@ def use_claude(monkeypatch, server, extracted=None, status=200, stop="end_turn")
         "stop_reason": stop, "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1},
     } if status == 200 else {"type": "error", "error": {"type": "authentication_error", "message": "bad key"}}
     server.replies["/v1/messages"] = (status, body)
+
+
+def use_gemini(monkeypatch, server, extracted=None, status=200):
+    monkeypatch.setenv("AI_PROVIDER", "gemini")
+    monkeypatch.setenv("AI_API_KEY", "test-key")
+    body = {"candidates": [{"content": {"role": "model", "parts": [{"text": json.dumps(extracted)}]}, "finishReason": "STOP"}]}
+    if not extracted:
+        body = {"promptFeedback": {"blockReason": "SAFETY"}}
+    if status != 200:
+        body = {"error": {"code": status, "message": "bad key", "status": "INVALID_ARGUMENT"}}
+    server.replies[GEMINI] = (status, body)
 
 
 def run(*args):
@@ -98,6 +111,23 @@ def test_claude_reads_a_picture(monkeypatch, server):
 @pytest.mark.parametrize(("status", "stop"), [(401, None), (200, "refusal")])
 def test_ai_failure_uses_rules_for_text_and_refuses_pictures(monkeypatch, server, status, stop):
     use_claude(monkeypatch, server, status=status, stop=stop)
+    assert run(FAKE["text"]).verdict == "HIGH_RISK"
+    assert run(FAKE["text"], b"jpeg").verdict is None
+
+
+def test_gemini_reads_a_picture(monkeypatch, server):
+    use_gemini(monkeypatch, server, {**REAL["expected"], "is_job_ad": True, "country": "Dubai"})
+    assert run("", b"jpeg", "image/png").verdict == "HIGH_RISK"
+    (path, req), (_, sent) = server.seen
+    assert path == GEMINI and req["contents"][0]["parts"][0]["inlineData"]["mime_type"] == "image/png"
+    cfg = req["generationConfig"]
+    assert cfg["thinkingConfig"]["thinking_level"] == "LOW" and "red_flags" in cfg["responseJsonSchema"]["required"]
+    assert sent["job_order_id"] == "JOB-2026-001" and sent["country"] == "United Arab Emirates"
+
+
+@pytest.mark.parametrize("status", [400, 200])  # bad key; blocked by a safety filter
+def test_gemini_failure_uses_rules_for_text_and_refuses_pictures(monkeypatch, server, status):
+    use_gemini(monkeypatch, server, status=status)
     assert run(FAKE["text"]).verdict == "HIGH_RISK"
     assert run(FAKE["text"], b"jpeg").verdict is None
 

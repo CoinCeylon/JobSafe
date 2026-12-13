@@ -1,10 +1,10 @@
 # AI bot evaluation
 
-Engine: **offline rules (`AI_PROVIDER=mock`)** · 2026-12-13 · 23 labelled synthetic ads (10 en, 7 si, 6 ta), text only.
+Engine: **AI (`gemini-3.1-flash-lite`)** · 2026-12-13 · 23 labelled synthetic ads (10 en, 7 si, 6 ta), text only.
 
 - **Verdict accuracy: 23/23**
 - **Unsafe mistakes** (a bad ad shown as VERIFIED): **0**
-- Red flags: 25 found, 2 missed, 0 extra
+- Red flags: 25 found, 2 missed, 1 extra
 
 | Field | Correct |
 |---|---|
@@ -12,7 +12,7 @@ Engine: **offline rules (`AI_PROVIDER=mock`)** · 2026-12-13 · 23 labelled synt
 | `job_order_id` | 23/23 |
 | `country` | 23/23 |
 | `salary` | 23/23 |
-| `currency` | 22/23 |
+| `currency` | 23/23 |
 | `fee_demanded` | 23/23 |
 | `language` | 23/23 |
 
@@ -34,7 +34,7 @@ Engine: **offline rules (`AI_PROVIDER=mock`)** · 2026-12-13 · 23 labelled synt
 | si-04 | HIGH_RISK | HIGH_RISK | none |
 | si-05 | HIGH_RISK | HIGH_RISK | none |
 | si-06 | CAUTION | CAUTION | none |
-| si-07 | HIGH_RISK | HIGH_RISK | currency |
+| si-07 | HIGH_RISK | HIGH_RISK | none |
 | ta-01 | VERIFIED | VERIFIED | none |
 | ta-02 | VERIFIED | VERIFIED | none |
 | ta-03 | CAUTION | CAUTION | none |
@@ -45,7 +45,7 @@ Engine: **offline rules (`AI_PROVIDER=mock`)** · 2026-12-13 · 23 labelled synt
 ## How to read this
 
 - The ads are synthetic and written by the team, so this shows that the pipeline works. It does not predict accuracy on real ads.
-- The offline rules were written while looking at these same ads, so their score is the best case. Only an AI run, or real ads from `ai-bot/fixtures/raw/`, gives a fair measure.
+
 - Pictures are not part of this run.
 
 Re-run: `pnpm demo:backend`, then `pnpm eval:bot --write`.

@@ -7,7 +7,6 @@ Then:  pnpm eval:bot            print the result
 
 import asyncio
 import json
-import os
 import sys
 from collections import Counter
 from datetime import date
@@ -25,11 +24,11 @@ VERDICTS = ["VERIFIED", "CAUTION", "HIGH_RISK"]
 async def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ads = json.loads((ROOT / "fixtures" / "ads.json").read_text(encoding="utf-8"))
-    use_ai = ex.provider() == "anthropic"
+    use_ai = ex.provider() != "mock"
     rows, fields, flags, errors = [], Counter(), Counter(), 0
     for ad in ads:
         # Straight to the model: a silent fallback to the rules would fake the AI's score.
-        got = await ex._ask_claude(ad["text"], None, "") if use_ai else extract_offline(ad["text"])
+        got = await ex.ask_ai(ad["text"]) if use_ai else extract_offline(ad["text"])
         verdict = (await backend_check(got))["verdict"]
         want = ad["expected"]
         fields.update(f for f in FIELDS if getattr(got, f) == want[f])
@@ -40,7 +39,7 @@ async def main() -> None:
         rows.append((ad["id"], ad["expected_verdict"], verdict, ", ".join(wrong) or "none"))
 
     n = len(ads)
-    engine = f"Claude (`{os.getenv('AI_MODEL') or ex.DEFAULT_MODEL}`)" if use_ai else "offline rules (`AI_PROVIDER=mock`)"
+    engine = f"AI (`{ex.model()}`)" if use_ai else "offline rules (`AI_PROVIDER=mock`)"
     unsafe = sum(got == "VERIFIED" != want for _, want, got, _ in rows)
     out = [
         "# AI bot evaluation",
