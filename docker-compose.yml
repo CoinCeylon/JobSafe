@@ -1,9 +1,55 @@
-# Services are added phase by phase: backend (Phase 2), ai-bot (Phase 4), frontend (Phase 5).
+# `docker compose up --build` starts everything on http://localhost:5173.
+# It works without a .env file too: sample data, nothing on-chain, no Telegram bot.
+# Values come from .env. Each service gets only the ones it needs; recovery phrases and admin keys go to none.
 services:
+  backend:
+    build: { context: ., target: backend }
+    environment:
+      CHAIN_PROVIDER: ${CHAIN_PROVIDER:-koios}
+      KOIOS_API_TOKEN: ${KOIOS_API_TOKEN:-}
+      BLOCKFROST_PROJECT_ID: ${BLOCKFROST_PROJECT_ID:-}
+      SLBFE_PKH: ${SLBFE_PKH:-}
+      DB_PROVIDER: ${DB_PROVIDER:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      MIDNIGHT_CONTRACT_ADDRESS: ${MIDNIGHT_CONTRACT_ADDRESS:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      VITE_FRONTEND_URL: ${VITE_FRONTEND_URL:-http://localhost:5173}
+    ports: ["4000:4000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      target: web
+      args: { VITE_FRONTEND_URL: "${VITE_FRONTEND_URL:-}" }
+    depends_on: { backend: { condition: service_healthy } }
+    ports: ["5173:80"]
+    volumes:
+      # Proving files for anonymous reports, from `pnpm --filter @jobsafe/midnight compact`
+      - ./contracts/midnight/src/managed/complaints:/usr/share/nginx/html/zk/complaints:ro
+    restart: unless-stopped
+
+  ai-bot:
+    build: { context: ., target: ai-bot }
+    depends_on: { backend: { condition: service_healthy } }
+    environment:
+      BACKEND_URL: http://backend:4000
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+    ports: ["8000:8000"]
+    restart: unless-stopped
+
   proof-server:
-    # Tag must match the Compact compiler version (Midnight compatibility matrix). Re-check in Phase 3.
+    # Must match the Compact compiler version (Midnight compatibility matrix).
     image: midnightntwrk/proof-server:${PROOF_SERVER_TAG:-9.0.2}
     command: ["midnight-proof-server", "-v"]
-    ports:
-      - "6300:6300"
+    ports: ["6300:6300"]
     restart: unless-stopped

@@ -58,7 +58,7 @@ export default function Slbfe() {
         {tab === "licences" && <Licences {...office} />}
         {tab === "jobs" && <JobApprovals {...office} />}
         {tab === "escrows" && <Escrows {...office} />}
-        {tab === "midnight" && <AnonymousReports contract={config.data.midnight_contract} payments={paid.filter((e) => e.commitment).map((e) => ({ ...e, licence: jobOf(office, e)?.licence_no, agency: agencyName(office, e) }))} />}
+        {tab === "midnight" && <AnonymousReports contract={config.data.midnight_contract} licences={licences.data} payments={paid.filter((e) => e.commitment).map((e) => ({ ...e, licence: jobOf(office, e)?.licence_no, agency: agencyName(office, e) }))} />}
       </div>
     </div>
   );

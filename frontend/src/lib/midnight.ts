@@ -6,6 +6,7 @@
 // The worker's secret and the payment it belongs to are private inputs of the proof, and so is SLBFE's admin key.
 //
 // Lace also tells us which Midnight servers to use, so the app needs no Blockfrost key of its own (DECISIONS.md D6.1).
+import { ContractState } from "@midnight-ntwrk/compact-runtime";
 import type { ConnectedAPI, InitialAPI } from "@midnightntwrk/dapp-connector-api";
 import { deployContract, findDeployedContract } from "@midnightntwrk/midnight-js-contracts";
 import { dappConnectorNetwork, dappConnectorProofProvider, dappConnectorWalletProviders } from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
@@ -13,7 +14,7 @@ import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-confi
 import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
 import { CostModel } from "@midnightntwrk/midnight-js-protocol/v9";
 import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
-import { Contract, pureCircuits } from "../../../contracts/midnight/src/managed/complaints/contract/index.js";
+import { Contract, ledger, pureCircuits } from "../../../contracts/midnight/src/managed/complaints/contract/index.js";
 import { witnesses, type ComplaintsPrivateState } from "../../../contracts/midnight/src/witnesses";
 import { agencyIdOf, escrowIdOf, fromHex, secretFor } from "./secrets";
 
@@ -139,4 +140,14 @@ export async function checkWallet() {
   const wallet = await connectWallet();
   const [dust, { unshieldedAddress }] = await Promise.all([wallet.getDustBalance(), wallet.getUnshieldedAddress()]);
   return { dust: dust.balance, address: unshieldedAddress };
+}
+
+/** How many reports the contract itself has counted for each licence. Free: only reads. */
+export async function readCounts(contractAddress: string, licences: string[]): Promise<number[]> {
+  const { indexer } = await dappConnectorNetwork(await connectWallet());
+  const found = await indexerPublicDataProvider(indexer.queryURL, indexer.subscriptionURL).queryContractState(contractAddress as never);
+  if (!found) throw new Error("The contract was not found on Midnight.");
+  const { complaints } = ledger(ContractState.deserialize(found.contractState.serialize()).data);
+  const ids = await Promise.all(licences.map(agencyIdOf));
+  return ids.map((id) => (complaints.member(id) ? Number(complaints.lookup(id).read()) : 0));
 }

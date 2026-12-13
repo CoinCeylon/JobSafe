@@ -2,14 +2,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 import { isAdminKey, newAdminKey, readAdminKey, readDeployed, saveAdminKey, saveDeployed } from "../lib/adminKey";
-import { api, type Escrow } from "../lib/api";
+import { api, get, type Escrow, type Licence } from "../lib/api";
 import { useLang, type Key } from "../lib/i18n";
 import { ActionTable, Notice } from "./office";
 import { Spinner } from "./ui";
 
 type Payment = Escrow & { licence?: string; agency: string };
 
-export function AnonymousReports({ contract, payments }: { contract?: string; payments: Payment[] }) {
+export function AnonymousReports({ contract, payments, licences }: { contract?: string; payments: Payment[]; licences: Licence[] }) {
   const [adminKey, setAdminKey] = useState(readAdminKey);
   return (
     <div className="space-y-4">
@@ -37,7 +37,41 @@ export function AnonymousReports({ contract, payments }: { contract?: string; pa
           ],
         }))}
       />
+      {contract && <Compare contract={contract} licences={licences} />}
     </div>
+  );
+}
+
+/** The server takes the browser's word that a report is on Midnight. Here SLBFE checks that against the contract's own count. */
+function Compare({ contract, licences }: { contract: string; licences: Licence[] }) {
+  return (
+    <section className="card max-w-3xl space-y-3">
+      <h2 className="text-xl font-bold">Check the counts</h2>
+      <p className="text-slate-700">Compare the report counts on JobSafe with the counter on Midnight, which nobody can change by hand. This is free.</p>
+      <MidnightButton
+        kind="quiet"
+        label="Compare with Midnight"
+        busy="Reading Midnight…"
+        run={async () => {
+          const onMidnight = await (await import("../lib/midnight")).readCounts(contract, licences.map((l) => l.licence_no));
+          const here = await Promise.all(licences.map((l) => get<{ complaints: number }>(`/agencies/${encodeURIComponent(l.licence_no)}/score`)));
+          return (
+            <ul className="space-y-1">
+              {licences.map((l, i) => {
+                const [a, b] = [here[i]!.complaints, onMidnight[i]!];
+                return (
+                  <li key={l.licence_no}>
+                    {a === b ? "✅" : "⚠️"} {l.name}: {a} on JobSafe, {b} on Midnight
+                    {a > b && `. ${a - b} on JobSafe did not come from a real report.`}
+                    {a < b && `. ${b - a} proven report(s) sent no text to JobSafe.`}
+                  </li>
+                );
+              })}
+            </ul>
+          );
+        }}
+      />
+    </section>
   );
 }
 
@@ -136,7 +170,7 @@ function SwitchOn(o: { payment: Payment; licence: string; contract: string; admi
   );
 }
 
-function MidnightButton({ label, busy, kind = "primary", run }: { label: string; busy: string; kind?: "primary" | "quiet"; run: () => Promise<string | void> }) {
+function MidnightButton({ label, busy, kind = "primary", run }: { label: string; busy: string; kind?: "primary" | "quiet"; run: () => Promise<ReactNode | void> }) {
   const { t } = useLang();
   const [state, setState] = useState<{ step: "idle" | "working" } | { step: "ok" | "error"; text: ReactNode }>({ step: "idle" });
   const go = async () => {
@@ -168,9 +202,9 @@ function MidnightButton({ label, busy, kind = "primary", run }: { label: string;
         )}
       </button>
       {state.step === "ok" && (
-        <p role="status" className="text-sm wrap-anywhere">
+        <div role="status" className="text-sm wrap-anywhere">
           {state.text}
-        </p>
+        </div>
       )}
       {state.step === "error" && (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-left text-sm wrap-anywhere text-red-900">
