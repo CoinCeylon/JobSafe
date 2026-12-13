@@ -104,6 +104,8 @@
   "report.no_secret": "The secret key for this payment is not on this device. Open this page on the phone or computer you paid with.",
   "report.unavailable": "Anonymous reports are not available on this server yet.",
   "report.need_wallet": "You need the Lace wallet with Midnight switched on.",
+  "report.wallet_locked": "Lace is locked or still starting. Unlock it, wait until the Midnight account says Synced, then try again.",
+  "report.no_dust": "This wallet has no tDUST yet, and Midnight fees are paid with it. In Lace, press Generate tDUST and wait a few minutes.",
   "report.already": "You have already reported this agency.",
 
   "wallet.choose": "Choose your wallet",

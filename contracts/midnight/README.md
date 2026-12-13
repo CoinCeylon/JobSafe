@@ -32,7 +32,13 @@ pnpm --filter @jobsafe/midnight test
 
 9 simulator tests, including the plan's three (counter = 2; a second complaint is rejected; an unknown secret is rejected), plus: wrong agency rejected, non-admin register rejected, historic roots, one worker with two agencies, and no secrets in public state.
 
-## Preprod (needs a funded Midnight wallet: tNIGHT + DUST, see docs/phase0-setup-guide.md step 4)
+## Deploy to Preprod
+
+Use the web app: `/slbfe`, tab **Anonymous reports** (see `frontend/README.md`). It works through Lace, which needs tDUST (docs/phase0-setup-guide.md step 4).
+
+### From the command line
+
+Only with a Blockfrost "Midnight Preprod" project id in `MIDNIGHT_BLOCKFROST_ID`. Midnight closed its own Preprod servers in 2026, and Blockfrost takes no new accounts since 1 Dec 2026.
 
 ```powershell
 docker compose up -d proof-server

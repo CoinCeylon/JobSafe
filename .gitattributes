@@ -1,0 +1,2 @@
+# Compiler output is checked against the hashes in contract-manifest.json: keep every byte, also on Windows.
+contracts/midnight/src/managed/** -text

@@ -1,0 +1,14 @@
+# Secrets and local files never go into an image.
+.env
+.env.*
+.git
+**/node_modules
+**/dist
+**/.venv
+**/.midnight
+**/__pycache__
+**/.pytest_cache
+*.md
+docs
+# 54 MB of proving keys: mounted by docker-compose.yml instead
+contracts/midnight/src/managed/complaints/keys

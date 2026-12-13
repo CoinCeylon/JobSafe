@@ -115,6 +115,7 @@ Midnight's current test networks are **Preprod** and **Preview**. We use **Prepr
    - Faucet: <https://midnight-tmnight-preprod.nethermind.dev/>
    - Paste the address → captcha → **Request tokens**. You get 5,000 tNIGHT in a couple of minutes.
 5. **Start DUST (fees):** in the Midnight wallet, select **Generate tDUST** → **Review transaction** → **Confirm**. DUST then fills up over time from your NIGHT.
+   - The first sync of a Midnight wallet can take **a few hours** ("Syncing / Preparing"). Keep Chrome open and the PC awake. Use Lace 2.4.2 or newer.
 6. Member B does this first, because B deploys the complaints contract. The SLBFE demo wallet also needs a Midnight wallet, since it calls `register(commitment)`.
 
 **Check:** `/health` responds; Lace shows tNIGHT, and the tDUST balance is going up.

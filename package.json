@@ -19,6 +19,7 @@
     "eval:bot": "uv run --directory ai-bot python eval.py",
     "test:backend": "pnpm --filter @jobsafe/backend test",
     "seed": "pnpm --filter @jobsafe/scripts seed",
+    "e2e": "pnpm --filter @jobsafe/scripts e2e",
     "pkh": "node scripts/pkh.mjs"
   },
   "devDependencies": {
