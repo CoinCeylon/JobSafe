@@ -9,4 +9,6 @@ export type Deps = {
   chain: () => ChainCtx;
   now: () => number;
   frontendUrl: string;
+  /** Public facts the web app needs at runtime. Never a secret. */
+  publicConfig?: { slbfe_pkh?: string; midnight_contract?: string; telegram_bot?: string };
 };

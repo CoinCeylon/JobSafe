@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@meshsdk/core": "2.0.1",
+    "@meshsdk/core-cst": "2.0.1",
     "@noble/hashes": "2.5.0",
     "@supabase/supabase-js": "2.120.0",
     "cors": "2.8.6",
@@ -19,7 +20,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@meshsdk/core-cst": "2.0.1",
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "@types/node": "26.6.12",

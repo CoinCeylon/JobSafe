@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MeshWallet, OfflineFetcher, resolveTxHash, type IFetcher, type UTxO } from "@meshsdk/core";
-import { deserializeTx } from "@meshsdk/core-cst";
+import { deserializeAddress, deserializeTx, toTxUnspentOutput } from "@meshsdk/core-cst";
 import { createApp } from "../src/app.js";
 import { makeScripts } from "../src/chain/scripts.js";
 import { memoryRepo } from "../src/db/memory.js";
@@ -176,6 +176,37 @@ describe("public verify + bot", () => {
   });
 });
 
+describe("browser wallet (raw CIP-30 data)", () => {
+  const raw = (a: Actor) => {
+    const b = a.body() as { utxos: UTxO[]; collateral: UTxO };
+    const cbor = (u: UTxO) => String(toTxUnspentOutput(u).toCbor());
+    return { utxos: b.utxos.map(cbor), collateral: cbor(b.collateral), changeAddress: String(deserializeAddress(a.address).toBytes()) };
+  };
+
+  it("builds from hex, merges the wallet's signature, and keeps the browser's escrow id", async () => {
+    const built = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, escrow_id: "ESC-0A1B2C3D", ...raw(worker) });
+    expect(built.status, JSON.stringify(built.json)).toBe(200);
+    expect(built.json.escrow_id).toBe("ESC-0A1B2C3D");
+    expect((await call("GET", "/api/escrows/ESC-0A1B2C3D")).json.worker_address).toBe(worker.address);
+    const witnessSet = await worker.wallet.signTx(built.json.unsignedTx, true, false);
+    const { signedTx } = (await call("POST", "/api/tx/assemble", { unsignedTx: built.json.unsignedTx, witnessSet })).json;
+    expect(resolveTxHash(signedTx)).toBe(resolveTxHash(built.json.unsignedTx));
+    expect(deserializeTx(signedTx).witnessSet().vkeys()!.size()).toBe(1);
+    const again = await call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, escrow_id: "ESC-0A1B2C3D", ...raw(worker) });
+    expect(again.status).toBe(409);
+  });
+
+  it("rejects broken wallet data and mainnet addresses with a clear message", async () => {
+    const w = raw(worker);
+    const fund = (b: object) => call("POST", "/api/escrows/build-fund", { job_order_id: job1.id, ...w, ...b });
+    expect((await fund({ utxos: ["abcd"] })).status).toBe(400);
+    const mainnet = await fund({ changeAddress: `01${w.changeAddress.slice(2)}` });
+    expect(mainnet.status).toBe(400);
+    expect(JSON.stringify(mainnet.json)).toContain("Preprod");
+    expect((await call("POST", "/api/tx/assemble", { unsignedTx: "abcd", witnessSet: "abcd" })).status).toBe(400);
+  });
+});
+
 describe("escrow over the API", () => {
   let escrowId = "";
 
@@ -226,10 +257,13 @@ describe("escrow over the API", () => {
 
 describe("complaints and offline mode", () => {
   it("stores a complaint and counts it on the verify page", async () => {
-    const r = await call("POST", "/api/complaints", { licence_no: "JS-LIC-1001", category: "overcharging", body: "Asked for extra cash at the office." });
+    const r = await call("POST", "/api/complaints", { licence_no: "JS-LIC-1001", category: "overcharging", body: "Asked for extra cash at the office.", midnight_tx: "midnight-tx-900" });
     expect(r.status).toBe(201);
     tick();
     expect((await call("GET", `/api/verify/job/${job1.id}`)).json.complaints).toBe(1);
+    const spam = { licence_no: "JS-LIC-1001", category: "other", body: "Trying to raise the count." };
+    expect((await call("POST", "/api/complaints", { ...spam, midnight_tx: "midnight-tx-900" })).status).toBe(409);
+    expect((await call("POST", "/api/complaints", spam)).status).toBe(400);
   });
 
   it("falls back to the database when the chain is not configured", async () => {

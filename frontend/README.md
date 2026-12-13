@@ -1,0 +1,49 @@
+# JobSafe web app (React 19, Vite, Tailwind 4)
+
+| Page | Who | What |
+|---|---|---|
+| `/` | Everyone | Type a job number, or open the Telegram bot |
+| `/verify/:jobId` | Job seekers | ✅ / 🟡 / ⚠️, job and agency details, proof under **Advanced**. No wallet needed |
+| `/worker` | Job seekers | Pay the fee into escrow, follow the steps, get money back, report anonymously |
+| `/agency` | Agencies | Send job orders, print the QR poster, see fees |
+| `/slbfe` | SLBFE officers | Approve jobs, issue or suspend licences, record visa and departure, settle disputes |
+
+## Run
+
+Start a backend first (`pnpm dev:backend` for Preprod, or `pnpm demo:backend` for sample data with no keys). Then:
+
+```powershell
+pnpm dev:web
+```
+
+It opens on <http://localhost:5173>. `/api` is passed on to `BACKEND_URL`.
+
+To sign anything you need the [Lace](https://www.lace.io) browser wallet on **Preprod** with test ADA. `/slbfe` buttons work only with the wallet whose key is `SLBFE_PKH`; the contract refuses everyone else.
+
+**QR posters** point to `VITE_FRONTEND_URL`. With `localhost` a phone can't open them, so set it to the hosted address before printing.
+
+## Anonymous reports
+
+They need three things: a deployed Midnight contract (`MIDNIGHT_CONTRACT_ADDRESS`), Lace with Midnight on, and the proving files on this computer:
+
+```powershell
+pnpm --filter @jobsafe/midnight compact
+```
+
+SLBFE then switches reports on for new payments:
+
+```powershell
+pnpm midnight register-pending
+```
+
+## Tests and build
+
+```powershell
+pnpm test:web
+```
+
+```powershell
+pnpm build:web
+```
+
+Texts are in `src/i18n/{en,si,ta}.json`. The Sinhala and Tamil texts are machine-written and need a native speaker's check.

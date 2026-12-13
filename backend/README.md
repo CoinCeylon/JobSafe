@@ -32,14 +32,14 @@ pnpm seed
 pnpm test:backend
 ```
 
-60 tests, fully offline. The real Aiken scripts from `contracts/aiken/plutus.json` are evaluated locally by Mesh (Scalus), using throwaway in-memory wallets:
+62 tests, fully offline. The real Aiken scripts from `contracts/aiken/plutus.json` are evaluated locally by Mesh (Scalus), using throwaway in-memory wallets:
 - `chain.test.ts`: every transaction builder, plus script rejections (departure before visa, wrong SLBFE key).
 - `api.test.ts`: the full HTTP flow on a simulated chain: licences → suspend → job approval → verify → bot → fund → visa → departure → refund → tamper detection → complaints → offline fallback.
 - `verdict.test.ts`: all 23 AI fixtures get their expected verdict; details-hash stability.
 
 ## Endpoints
 
-Build endpoints take the wallet state in the body: `{ utxos, changeAddress, collateral }` (from CIP-30). They return `{ unsignedTx }`. After signing and submitting, the frontend calls `POST /api/tx/submitted`.
+Build endpoints take the wallet state in the body: `{ utxos, changeAddress, collateral }` (raw CIP-30 hex, or Mesh JSON from scripts). They return `{ unsignedTx }`. After signing and submitting, the frontend calls `POST /api/tx/submitted`.
 
 | Method | Endpoint | Who | Returns |
 |---|---|---|---|
@@ -52,9 +52,12 @@ Build endpoints take the wallet state in the body: `{ utxos, changeAddress, coll
 | GET | `/api/verify/job/:id` | Public | verdict, reasons, job, licence, complaints, `advanced` (chain proof + Cardanoscan links) |
 | GET | `/api/verify/licence/:no` | Public | licence status from chain |
 | GET | `/api/escrows?worker_pkh=&job_order_id=` · `/api/escrows/:id` | Worker / SLBFE | escrows, tx history, `refund_opens_at` |
-| POST | `/api/escrows/build-fund` | Worker | unsigned fund tx + `escrow_id` (`job_order_id, commitment?, deadline?`) |
+| POST | `/api/escrows/build-fund` | Worker | unsigned fund tx + `escrow_id` (`job_order_id, escrow_id?, commitment?, deadline?`) |
 | POST | `/api/escrows/:id/build-visa` · `build-departure` · `build-resolve` | SLBFE | unsigned tx |
 | POST | `/api/escrows/:id/build-refund` | Worker | unsigned tx (after deadline) |
+| GET | `/api/config` | Frontend | public facts: `slbfe_pkh`, `midnight_contract`, `telegram_bot` |
+| POST | `/api/tx/assemble` | Frontend | `{unsignedTx, witnessSet}` → `signedTx` (CIP-30 wallets return only a signature) |
+| GET | `/api/tx/:hash/status` | Frontend | `{confirmed}` from the chain |
 | POST | `/api/tx/submitted` | Frontend | records `{kind, id, txHash, action/status}` |
 | POST | `/api/complaints` | Worker | stored complaint + new count |
 | GET | `/api/agencies/:no/score` | Public | complaints, escrows, departures, refunds |

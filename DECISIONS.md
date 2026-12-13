@@ -92,3 +92,17 @@ Main decisions for JobSafe, newest at the bottom of each phase. Each entry: what
 | D4.10 | Known limit: ✅ proves the **job**, not the **sender**; a scammer can copy a real licence number. The ✅ reply therefore says to pay only through the escrow link. | Escrow pays the licensed agency's own key, so a copied number earns a scammer nothing. | Match agency names (fails on translated names). |
 | D4.11 | Seed script: an **empty `KOIOS_API_TOKEN` is treated as no token**. | Koios got a blank login and the wallet looked empty, so seeding failed. | — |
 | D4.12 | **Any prompt change must be re-tested with `pnpm eval:bot`.** Licence and job codes are also cleaned in code ("SLBFE JS-LIC-1001" → "JS-LIC-1001"). | One reworded line in the prompt dropped accuracy from 23/23 to 17/23 because the model started shortening licence numbers. | Trust the prompt. |
+
+## Phase 5 — Web app (Sun 13 Dec 2026)
+
+| # | Decision | Why | Alternative not taken |
+|---|---|---|---|
+| D5.1 | **No Cardano library in the browser.** The app talks to Lace through plain CIP-30; the backend decodes the wallet's raw data and merges its signature (`/api/tx/assemble`). | The first page is about 110 KB compressed, so it opens fast on a cheap phone. Mesh in the browser adds megabytes of WebAssembly. | `@meshsdk/react` from the plan. |
+| D5.2 | **"Done" means confirmed by the network** (`/api/tx/:hash/status` is polled), not just sent. After sending, the button is removed until then. | No false success, and nobody pays twice by pressing again. | Show "Done" right after sending. |
+| D5.3 | The **escrow id is made in the browser**. | The anonymous-report commitment is computed over it before the payment is built. | Ask the backend for an id first. |
+| D5.4 | The worker's secret is stored in **this browser only** (`localStorage`), saved before paying. The hash uses the browser's own SHA-256; a test compares it with the Midnight contract. | Neither SLBFE nor the backend can link a report to a payment. Cost: a worker who changes phone cannot report. The app says so. | Back up the secret on the server (breaks anonymity). |
+| D5.5 | **SLBFE registers payments for anonymous reports with a command** (`pnpm midnight register-pending`), not in the browser. The portal tab shows the status. | The SLBFE admin secret never enters a web page. | Admin wallet in the browser, as in the plan. |
+| D5.6 | **A complaint needs a Midnight transaction id, and each id counts once.** | Before, anyone could call the API and raise an agency's count. Still open: the backend does not yet check the id on Midnight (Phase 6, once the contract is deployed). | Accept text alone. |
+| D5.7 | `/`, `/verify` and `/worker` are in **English, Sinhala and Tamil**; the agency and SLBFE desks are in English only. | Job seekers need their own language; desk staff work in English. A test checks that all three languages have every text. | Translate everything. |
+| D5.8 | `/api` goes through the web server (**same origin**); runtime settings come from `/api/config`. | No CORS and no rebuild when the contract address changes. | `VITE_` variables for each setting. |
+| D5.9 | Fonts are **bundled**, not loaded from Google. | Works offline at the venue and sends no visitor data to Google. | Google Fonts link. |

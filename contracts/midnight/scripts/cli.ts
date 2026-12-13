@@ -4,6 +4,7 @@
 //   pnpm --filter @jobsafe/midnight cli deploy           deploy, prints MIDNIGHT_CONTRACT_ADDRESS
 //   pnpm --filter @jobsafe/midnight cli add-agency JS-LIC-1001
 //   pnpm --filter @jobsafe/midnight cli count JS-LIC-1001
+//   pnpm --filter @jobsafe/midnight cli register-pending   SLBFE: switch on anonymous reports for new payments
 //   pnpm --filter @jobsafe/midnight cli smoke JS-LIC-1001   register 2 workers, 2 complaints, 3rd rejected
 //
 // .env: MIDNIGHT_TEST_MNEMONIC (funded tNIGHT + DUST), MIDNIGHT_ADMIN_SECRET, MIDNIGHT_CONTRACT_ADDRESS,
@@ -55,8 +56,8 @@ async function main() {
     return;
   }
 
-  if (!["deploy", "add-agency", "count", "smoke"].includes(cmd ?? "")) {
-    console.log("Commands: admin-key | deploy | add-agency <licence> | count <licence> | smoke [licence]");
+  if (!["deploy", "add-agency", "count", "register-pending", "smoke"].includes(cmd ?? "")) {
+    console.log("Commands: admin-key | deploy | add-agency <licence> | count <licence> | register-pending | smoke [licence]");
     return;
   }
 
@@ -95,6 +96,31 @@ async function main() {
         const l = ledger(ContractState.deserialize(state.contractState.serialize()).data);
         const id = agencyIdOf(arg!);
         console.log(`${arg}: ${l.complaints.member(id) ? l.complaints.lookup(id).read() : 0n} complaints, ${l.used.size()} total`);
+        break;
+      }
+      case "register-pending": {
+        // Payments whose worker sent a commitment and that SLBFE has not registered yet (see /slbfe, "Anonymous reports").
+        const api = `${process.env.BACKEND_URL || "http://localhost:4000"}/api`;
+        const getJson = async (path: string) => {
+          const res = await fetch(api + path);
+          if (!res.ok) throw new Error(`GET ${path} → ${res.status}`);
+          return (await res.json()) as any[];
+        };
+        const jobs = new Map((await getJson("/job-orders")).map((j) => [j.id, j.licence_no as string]));
+        const todo = (await getJson("/escrows")).filter((e) => e.commitment && !e.midnight_tx && e.stage !== "Pending" && jobs.has(e.job_order_id));
+        console.log(`${todo.length} payment(s) to register`);
+        if (!todo.length) break;
+        const c = await open("slbfe", adminState());
+        for (const e of todo) {
+          const licence = jobs.get(e.job_order_id)!;
+          const tx = await c.callTx.register(fromHex(e.commitment), agencyIdOf(licence));
+          const res = await fetch(`${api}/tx/submitted`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ kind: "midnight_register", id: e.id, txHash: tx.public.txId }),
+          });
+          console.log(e.id, licence, "registered", tx.public.txId, res.ok ? "" : `but the backend answered ${res.status}`);
+        }
         break;
       }
       case "smoke": {

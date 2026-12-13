@@ -69,6 +69,8 @@ export function escrowRoutes(deps: Deps) {
     const b = walletBody
       .extend({
         job_order_id: z.string(),
+        // Made in the browser, because the anonymous-complaint commitment is computed over it first.
+        escrow_id: z.string().regex(/^ESC-[0-9A-F]{8}$/).optional(),
         commitment: z.string().regex(/^[0-9a-f]{64}$/i).optional(),
         deadline: z.number().int().optional(),
       })
@@ -79,8 +81,10 @@ export function escrowRoutes(deps: Deps) {
     if (s.status !== "Active") throw new HttpError(409, `Job is not SLBFE-approved (${s.status})`);
     const agency = await repo.get("agencies", job.licence_no);
     if (!agency?.pkh) throw new HttpError(409, "Agency has no payout key");
+    const id = b.escrow_id ?? `ESC-${randomBytes(4).toString("hex").toUpperCase()}`;
+    if (await repo.get("escrows", id)) throw new HttpError(409, "Escrow id already used");
     const row: EscrowRow = {
-      id: `ESC-${randomBytes(4).toString("hex").toUpperCase()}`,
+      id,
       job_order_id: job.id,
       worker_pkh: pkhOf(b.changeAddress),
       worker_address: b.changeAddress,
