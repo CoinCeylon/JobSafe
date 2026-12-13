@@ -1,0 +1,22 @@
+name: Web app
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["frontend/**", "backend/src/verdict.ts", "contracts/midnight/src/**", "pnpm-lock.yaml", ".github/workflows/frontend.yml"]
+  pull_request:
+    paths: ["frontend/**", "backend/src/verdict.ts", "contracts/midnight/src/**", "pnpm-lock.yaml", ".github/workflows/frontend.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:web
+      - run: pnpm build:web

@@ -26,7 +26,17 @@ const chain = (): ChainCtx => {
   return chainCtx;
 };
 
-const app = createApp({ repo, chain, now: Date.now, frontendUrl: env.VITE_FRONTEND_URL });
+const app = createApp({
+  repo,
+  chain,
+  now: Date.now,
+  frontendUrl: env.VITE_FRONTEND_URL,
+  publicConfig: {
+    slbfe_pkh: env.SLBFE_PKH,
+    midnight_contract: env.MIDNIGHT_CONTRACT_ADDRESS,
+    telegram_bot: env.TELEGRAM_BOT_USERNAME,
+  },
+});
 
 app.listen(env.PORT, () => {
   let chainInfo = "chain: OFF (set SLBFE_PKH)";

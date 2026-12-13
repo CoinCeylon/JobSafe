@@ -14,6 +14,8 @@ const schema = z.object({
   SUPABASE_URL: optional(z.url()),
   SUPABASE_SERVICE_ROLE_KEY: optional(z.string()),
   DB_PROVIDER: optional(z.enum(["memory", "supabase"])),
+  MIDNIGHT_CONTRACT_ADDRESS: optional(z.string()),
+  TELEGRAM_BOT_USERNAME: optional(z.string()),
   VITE_FRONTEND_URL: z.string().default("http://localhost:5173"),
 });
 

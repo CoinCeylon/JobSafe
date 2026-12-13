@@ -1,3 +1,4 @@
+import { addVKeyWitnessSetToTransaction } from "@meshsdk/core-cst";
 import { Router } from "express";
 import { z } from "zod";
 import type { Deps } from "../deps.js";
@@ -17,6 +18,29 @@ const ESCROW_STAGE: Record<string, string> = {
 export function miscRoutes(deps: Deps) {
   const r = Router();
   const { repo } = deps;
+
+  r.get("/config", (_req, res) => {
+    res.json({ network: "preprod", ...deps.publicConfig });
+  });
+
+  // A CIP-30 wallet returns only its signature; the wallet submits the full signed transaction.
+  r.post("/tx/assemble", async (req, res) => {
+    const cbor = z.string().regex(/^([0-9a-f]{2})+$/i).max(40_000);
+    const b = z.object({ unsignedTx: cbor, witnessSet: cbor }).parse(req.body);
+    try {
+      res.json({ signedTx: addVKeyWitnessSetToTransaction(b.unsignedTx, b.witnessSet) });
+    } catch {
+      throw new HttpError(400, "The wallet signature does not fit this transaction");
+    }
+  });
+
+  // Polled after submitting, so the app says "Done" only when the chain agrees.
+  r.get("/tx/:hash/status", async (req, res) => {
+    const hash = txHash.parse(req.params.hash);
+    const { fetcher } = deps.chain();
+    const confirmed = await fetcher!.fetchTxInfo(hash).then(() => true, () => false);
+    res.json({ confirmed });
+  });
 
   // Frontend reports a submitted tx so the DB cache follows the chain.
   r.post("/tx/submitted", async (req, res) => {
@@ -64,11 +88,13 @@ export function miscRoutes(deps: Deps) {
         licence_no: z.string(),
         category: z.enum(["overcharging", "fake_job", "contract_changed", "abuse", "no_refund", "other"]),
         body: z.string().min(10).max(2000),
-        midnight_tx: z.string().max(200).optional(),
+        // Proof that the Midnight contract accepted it. Without one, anybody could inflate the count.
+        midnight_tx: z.string().min(8).max(200),
       })
       .parse(req.body);
     if (!(await repo.get("agencies", b.licence_no))) throw notFound("Agency");
-    const row = await repo.insert("complaints", { ...b, midnight_tx: b.midnight_tx ?? null });
+    if ((await repo.list("complaints", { midnight_tx: b.midnight_tx })).length) throw new HttpError(409, "This complaint is already filed");
+    const row = await repo.insert("complaints", b);
     res.status(201).json({ id: row.id, complaints: await complaintCount(deps, b.licence_no) });
   });
 

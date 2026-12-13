@@ -1,0 +1,88 @@
+// Thin CIP-30 client. The wallet talks raw CBOR hex and the backend understands it,
+// so the browser needs no Cardano library (a big saving on a cheap phone).
+import { bech32 } from "@scure/base";
+import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
+import { fromHex } from "./secrets";
+
+type Cip30 = {
+  getNetworkId(): Promise<number>;
+  getUtxos(): Promise<string[] | null | undefined>;
+  getChangeAddress(): Promise<string>;
+  getCollateral?(p?: { amount: string }): Promise<string[] | null | undefined>;
+  experimental?: { getCollateral?(): Promise<string[] | null | undefined> };
+  signTx(tx: string, partial: boolean): Promise<string>;
+  submitTx(tx: string): Promise<string>;
+};
+type Injected = { name: string; icon?: string; enable(): Promise<Cip30>; isEnabled?(): Promise<boolean> };
+declare global {
+  interface Window {
+    cardano?: Record<string, Injected | undefined>;
+  }
+}
+
+export type Wallet = { id: string; name: string; api: Cip30; address: string; pkh: string };
+/** `code` is an i18n key suffix: error.<code>. */
+export class WalletError extends Error {
+  constructor(public code: "no_wallet" | "wrong_network" | "refused" | "cancelled" | "empty") {
+    super(code);
+  }
+}
+
+export const installedWallets = () =>
+  Object.entries(window.cardano ?? {}).flatMap(([id, w]) => (w && typeof w.enable === "function" && w.name ? [{ id, name: w.name }] : []));
+
+/** CIP-30 address hex = 1 header byte + 28-byte payment key hash + (stake part). */
+export const pkhOf = (addressHex: string) => addressHex.slice(2, 58).toLowerCase();
+export const toBech32 = (addressHex: string) => bech32.encode("addr_test", bech32.toWords(fromHex(addressHex)), false);
+
+async function open(id: string): Promise<Wallet> {
+  const injected = window.cardano?.[id];
+  if (!injected) throw new WalletError("no_wallet");
+  let api: Cip30;
+  try {
+    api = await injected.enable();
+  } catch {
+    throw new WalletError("refused");
+  }
+  if ((await api.getNetworkId()) !== 0) throw new WalletError("wrong_network");
+  const hex = await api.getChangeAddress();
+  return { id, name: injected.name, api, address: toBech32(hex), pkh: pkhOf(hex) };
+}
+
+export async function walletState(w: Wallet) {
+  // Asked again before every action: the person may have switched network or account in the wallet.
+  if ((await w.api.getNetworkId()) !== 0) throw new WalletError("wrong_network");
+  const utxos = (await w.api.getUtxos()) ?? [];
+  if (!utxos.length) throw new WalletError("empty");
+  const getCollateral = w.api.getCollateral?.bind(w.api) ?? w.api.experimental?.getCollateral?.bind(w.api.experimental);
+  const collateral = (await getCollateral?.({ amount: "5000000" }).catch(() => null))?.[0];
+  return { utxos: utxos.filter((u) => u !== collateral), changeAddress: await w.api.getChangeAddress(), ...(collateral && { collateral }) };
+}
+
+type Ctx = { wallet: Wallet | null; connect(id: string): Promise<void>; disconnect(): void };
+const WalletCtx = createContext<Ctx>({ wallet: null, connect: async () => {}, disconnect: () => {} });
+const LAST = "jobsafe.wallet";
+
+export function WalletProvider({ children }: { children: ReactNode }) {
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const connect = useCallback(async (id: string) => {
+    setWallet(await open(id));
+    localStorage.setItem(LAST, id);
+  }, []);
+  const disconnect = useCallback(() => {
+    localStorage.removeItem(LAST);
+    setWallet(null);
+  }, []);
+  useEffect(() => {
+    // Wallets inject themselves a moment after the page loads. Reconnect only where the site is already trusted.
+    const id = localStorage.getItem(LAST);
+    if (!id) return;
+    const timer = setTimeout(async () => {
+      if (await window.cardano?.[id]?.isEnabled?.().catch(() => false)) connect(id).catch(() => {});
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [connect]);
+  return <WalletCtx value={{ wallet, connect, disconnect }}>{children}</WalletCtx>;
+}
+
+export const useWallet = () => use(WalletCtx);

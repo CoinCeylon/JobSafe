@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+  --color-brand: #4338ca;
+  --color-brand-dark: #312e81;
+  --color-brand-soft: #eef2ff;
+  --color-verified: #16a34a;
+  --color-caution: #f59e0b;
+  --color-danger: #dc2626;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-ink antialiased;
+  }
+  /* Sinhala and Tamil letters stack marks above and below: they need more line height. */
+  :lang(si),
+  :lang(ta) {
+    line-height: 1.7;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+  }
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-center font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-quiet {
+    @apply border border-slate-300 bg-white text-ink hover:bg-slate-100;
+  }
+  .btn-danger {
+    @apply border border-red-300 bg-white text-red-700 hover:bg-red-50;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 placeholder:text-slate-400;
+  }
+  .link {
+    @apply font-medium text-brand underline underline-offset-2;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+}
+
+/* Tamil and Sinhala words are long: smaller headings, and never wider than a 360 px phone. */
+:is(h1, h2):is(:lang(si), :lang(ta)) {
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  text-wrap: wrap;
+}
+@media (width < 40rem) {
+  h1:is(:lang(si), :lang(ta)) {
+    font-size: 1.625rem;
+  }
+  [role="status"] h1:is(:lang(si), :lang(ta)) {
+    font-size: 1.375rem;
+  }
+}
