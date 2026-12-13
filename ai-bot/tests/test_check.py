@@ -15,7 +15,7 @@ from app.check import check
 from .conftest import ADS
 
 FAKE, REAL = (next(a for a in ADS if a["id"] == i) for i in ("en-07", "en-01"))
-GEMINI = "/v1/models/gemini-3.8-flash:generateContent"
+GEMINI = "/v1/models/gemini-3.1-flash-lite:generateContent"
 HIGH = {"verdict": "HIGH_RISK", "reasons": ["Agency licence not found or not active"], "reason_codes": ["licence_not_active"]}
 
 

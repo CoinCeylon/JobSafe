@@ -14,7 +14,7 @@ from .offline import extract_offline
 
 log = logging.getLogger(__name__)
 PROMPT = (Path(__file__).parent.parent / "prompts" / "extract.md").read_text(encoding="utf-8")
-DEFAULT_MODEL = {"gemini": "gemini-3.8-flash", "anthropic": "claude-opus-5-5"}
+DEFAULT_MODEL = {"gemini": "gemini-3.1-flash-lite", "anthropic": "claude-opus-5-5"}
 
 
 class CannotReadImage(Exception):

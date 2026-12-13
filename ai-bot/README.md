@@ -39,9 +39,9 @@ Needs [uv](https://docs.astral.sh/uv/) (it installs Python and the packages by i
 | `.env` | Effect |
 |---|---|
 | `AI_PROVIDER=mock` (default) | Offline rules. No key, no cost. Text ads only: for a picture it asks the user to type the text. |
-| `AI_PROVIDER=gemini` + `AI_API_KEY` | Gemini reads text and pictures (default model `gemini-3.8-flash`). Key: <https://aistudio.google.com/apikey>. **On the free tier Google may use what is sent to improve its products**, so use the paid tier for real users. |
+| `AI_PROVIDER=gemini` + `AI_API_KEY` | Gemini reads text and pictures (default model `gemini-3.1-flash-lite`). Key: <https://aistudio.google.com/apikey>. **On the free tier Google may use what is sent to improve its products**, so use the paid tier for real users. |
 | `AI_PROVIDER=anthropic` + `AI_API_KEY` | Claude reads text and pictures (default model `claude-opus-5-5`). |
-| `AI_MODEL` | Optional: another model from the same provider. |
+| `AI_MODEL` | Optional: another model from the same provider, e.g. `gemini-3.8-flash` (a little stronger, slower, costs more). |
 
 If an AI call fails, text ads fall back to the offline rules.
 
@@ -58,7 +58,7 @@ If an AI call fails, text ads fall back to the offline rules.
 pnpm test:bot
 ```
 
-54 tests, offline. They use a local stand-in for the backend and for the Gemini and Claude APIs.
+59 tests, offline. They use a local stand-in for the backend and for the Gemini and Claude APIs.
 
 ```powershell
 pnpm eval:bot

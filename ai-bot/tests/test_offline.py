@@ -1,5 +1,6 @@
 import pytest
 
+from app.models import JobAd
 from app.offline import detect_language, extract_offline
 
 from .conftest import ADS
@@ -28,3 +29,11 @@ def test_country_needs_a_whole_word():
 def test_language_ignores_english_names_inside_sinhala():
     assert detect_language("Blue Lotus Overseas Employment (Pvt) Ltd - බලපත්‍ර JS-LIC-1001") == "si"
     assert detect_language("plain English") == "en"
+
+
+@pytest.mark.parametrize(
+    ("read", "clean"),
+    [("SLBFE JS-LIC-1001", "JS-LIC-1001"), ("js-lic - 1001 ", "JS-LIC-1001"), ("Licence No: 1234", "1234"), ("none", None), (None, None)],
+)
+def test_licence_number_is_cleaned(read, clean):
+    assert JobAd(licence_no=read).licence_no == clean
