@@ -2,11 +2,14 @@
 
 | Page | Who | What |
 |---|---|---|
-| `/` | Everyone | Type a job number, or open the Telegram bot |
-| `/verify/:jobId` | Job seekers | ✅ / 🟡 / ⚠️, job and agency details, proof under **Advanced**. No wallet needed |
-| `/worker` | Job seekers | Pay the fee into escrow, follow the steps, get money back, report anonymously |
-| `/agency` | Agencies | Send job orders, print the QR poster, see fees |
-| `/slbfe` | SLBFE officers | Approve jobs, issue or suspend licences, record visa and departure, settle disputes |
+| `/` | Everyone | Type a job number, try a sample ad, see how the fee is protected, open the Telegram bot |
+| `/verify/:jobId` | Job seekers | Approved, be careful or high risk, and what was checked. The fee check, job and agency details, proof under **Advanced**. No wallet needed |
+| `/worker` | Workers, wallet connected | Pay the fee into escrow, follow the steps, get money back, report anonymously |
+| `/agency`, `/agency/poster/:jobId` | Agencies, signed in | Send job orders, see why one was rejected, print the QR poster, see fees |
+| `/slbfe` | SLBFE officers, signed in | Approve or reject jobs, issue or suspend licences, record visa and departure, settle disputes, read reports and the activity log |
+| `/sign-in` | Workers, officers and agencies | One page for everybody. The menu shows only the page that belongs to the person. Without `SLBFE_PKH` on the server: one click as a sample officer or agency |
+| `/record` | Everyone | What SLBFE decided, each line with its proof on Cardano |
+| `/privacy` | Everyone | What is stored and what is not |
 
 ## Run
 
@@ -18,9 +21,19 @@ pnpm dev:web
 
 It opens on <http://localhost:5173>. `/api` is passed on to `BACKEND_URL`.
 
-To sign anything you need the [Lace](https://www.lace.io) browser wallet on **Preprod** with test ADA. `/slbfe` buttons work only with the wallet whose key is `SLBFE_PKH`; the contract refuses everyone else.
+To sign anything you need the [Lace](https://www.lace.io) browser wallet on **Preprod** with test ADA. The `/slbfe` desk opens only for the wallet whose key is `SLBFE_PKH`, and the contract refuses every other signature. `/agency` opens for the wallet of the licence's payout address.
+
+To see the desks without a wallet, start `pnpm demo:backend` and open `/sign-in` → **Officer or agency**.
 
 **QR posters** point to `VITE_FRONTEND_URL`. With `localhost` a phone can't open them, so set it to the hosted address before printing.
+
+## Design
+
+- Colours, fonts and motion are in `src/index.css`. Only the JobSafe colours exist there, so a class like `bg-blue-500` does nothing.
+- Icons come from [Lucide](https://lucide.dev) (ISC licence). No emojis in the app.
+- Shared parts are in `src/components/ui.tsx` (everyone) and `office.tsx` (the desks). The line pattern is our own drawing, not an official seal.
+- Everything that moves stops when the device asks for reduced motion.
+- The public pages are in three languages. The two desks are in English.
 
 ## Anonymous reports
 

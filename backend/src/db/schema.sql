@@ -26,7 +26,8 @@ create table if not exists job_orders (
   details_json jsonb, details_hash text,
   status text default 'Pending',
   expires_at bigint,
-  token_unit text, tx_hash text
+  token_unit text, tx_hash text,
+  review_note text                       -- why SLBFE rejected it (shown to the agency only)
 );
 
 create table if not exists escrows (
@@ -55,13 +56,27 @@ create table if not exists bot_checks (
   created_at timestamptz default now()
 );
 
+-- Who did what, and when. Rows are only added; each carries the hash of the row before it.
+create table if not exists activity (
+  n bigint primary key,
+  at bigint not null,                    -- POSIX ms
+  actor_role text not null, actor_pkh text,
+  action text not null, subject text not null,
+  licence_no text, note text, tx_hash text,
+  prev_hash text not null, hash text not null
+);
+
 -- The Data API does not expose new tables automatically: grant the backend's
 -- service_role only. anon/authenticated get nothing; RLS stays on.
 grant usage on schema public to service_role;
 grant select, insert, update, delete on all tables in schema public to service_role;
+
+-- The log can be read and added to, not changed, even by the backend.
+revoke update, delete, truncate on activity from service_role;
 
 alter table agencies enable row level security;
 alter table job_orders enable row level security;
 alter table escrows enable row level security;
 alter table complaints enable row level security;
 alter table bot_checks enable row level security;
+alter table activity enable row level security;

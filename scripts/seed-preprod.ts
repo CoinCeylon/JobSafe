@@ -8,7 +8,7 @@
 // Run:  pnpm dev:backend   (other terminal)   then   pnpm seed
 // Re-runnable: licences and job orders already on-chain are skipped; each run adds two fresh demo escrows.
 import { readFileSync } from "node:fs";
-import { API, act, actors, api, log } from "./preprod.js";
+import { API, act, actors, api, log, signIn } from "./preprod.js";
 
 const seed = JSON.parse(readFileSync(new URL("./seed-data.json", import.meta.url), "utf8"));
 
@@ -33,10 +33,12 @@ async function main() {
     }
   }
 
+  await signIn(agencies[0]); // job orders can come only from the agency itself
+
   // 2. Job orders (approved ones are minted; Pending stays off-chain)
   for (const j of seed.job_orders) {
     const { status, fee_currency: _c, ...body } = j;
-    const created = await api("POST", "/api/job-orders", { ...body, fee_lovelace: 10_000_000 });
+    const created = await api("POST", "/api/job-orders", { ...body, fee_lovelace: 10_000_000 }, agencies[0]);
     if (created.status !== 201 && created.status !== 409) throw new Error(`job ${j.id}: ${JSON.stringify(created.json)}`);
     const v = await api("GET", `/api/verify/job/${j.id}`);
     if (status === "Active" && !v.json.advanced?.job?.onChain) {

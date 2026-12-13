@@ -60,11 +60,22 @@ describe("wallet", () => {
   });
 
   it("keeps collateral out of the spendable list and refuses the wrong network or an empty wallet", async () => {
-    const api = { getNetworkId: async () => 0, getUtxos: async () => ["aa", "bb"] as string[] | null, getChangeAddress: async () => HEX, getCollateral: async () => ["bb"], signTx: async () => "", submitTx: async () => "" };
-    const w = { id: "t", name: "Test", api, address: ADDRESS, pkh: "" };
+    const api = { getNetworkId: async () => 0, getUtxos: async () => ["aa", "bb"] as string[] | null, getChangeAddress: async () => HEX, getCollateral: async () => ["bb"], signTx: async () => "", submitTx: async () => "", signData: async () => ({ signature: "", key: "" }) };
+    const w = { id: "t", name: "Test", api, address: ADDRESS, hex: HEX, pkh: "" };
     expect(await wallet.walletState(w)).toEqual({ utxos: ["aa"], changeAddress: HEX, collateral: "bb" });
     await expect(wallet.walletState({ ...w, api: { ...api, getNetworkId: async () => 1 } })).rejects.toMatchObject({ code: "wrong_network" });
     await expect(wallet.walletState({ ...w, api: { ...api, getUtxos: async () => null } })).rejects.toMatchObject({ code: "empty" });
+  });
+
+  it("signs a text with the address as hex, then as addr_test1, and knows a no when it hears one", async () => {
+    const asked: string[] = [];
+    const w = (answer: (address: string) => unknown) => ({ api: { signData: async (a: string, p: string) => (asked.push(a, p), answer(a)) }, address: ADDRESS, hex: HEX }) as never;
+    const fail = (e: object) => Promise.reject(e);
+    expect(await wallet.signMessage(w(() => "ok"), "Hi")).toBe("ok");
+    expect(asked).toEqual([HEX, "4869"]);
+    expect(await wallet.signMessage(w((a) => (a === HEX ? fail({ code: 2, info: "bad address" }) : "ok")), "Hi")).toBe("ok");
+    await expect(wallet.signMessage(w(() => fail({ code: 3, info: "User declined" })), "Hi")).rejects.toMatchObject({ code: "cancelled" });
+    await expect(wallet.signMessage(w(() => fail({ code: 1, info: "no proof" })), "Hi")).rejects.toThrow("no proof");
   });
 
   it("every error the person can see has a text", () => {

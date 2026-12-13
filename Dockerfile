@@ -29,6 +29,7 @@ ARG VITE_FRONTEND_URL
 RUN pnpm --filter @jobsafe/frontend build
 
 FROM nginx:1.29-alpine AS web
+COPY frontend/security-headers.conf /etc/nginx/
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=web-build /app/frontend/dist /usr/share/nginx/html
 

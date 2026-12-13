@@ -1,5 +1,7 @@
 # JobSafe — UniHack 2026 Project Plan
 
+> **This is the plan from the first day, kept as it was.** The finished app differs in places, for example the colours, the sign-in and the activity log. What was built: [README.md](README.md). What changed and why: [DECISIONS.md](DECISIONS.md).
+
 > Safe foreign-job recruitment for Sri Lanka: **verified job ads**, **fee escrow that refunds automatically**, and **anonymous but verified complaints**, built on **Cardano + Midnight** with an **AI job-ad checker bot**.
 
 | Key date | When |

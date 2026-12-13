@@ -2,7 +2,7 @@
 // so the browser needs no Cardano library (a big saving on a cheap phone).
 import { bech32 } from "@scure/base";
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
-import { fromHex } from "./secrets";
+import { fromHex, toHex } from "./secrets";
 
 type Cip30 = {
   getNetworkId(): Promise<number>;
@@ -12,6 +12,7 @@ type Cip30 = {
   experimental?: { getCollateral?(p?: { amount: string }): Promise<string[] | null | undefined> };
   signTx(tx: string, partial: boolean): Promise<string>;
   submitTx(tx: string): Promise<string>;
+  signData(address: string, payload: string): Promise<{ signature: string; key: string }>;
 };
 type Injected = { name: string; icon?: string; enable(): Promise<Cip30>; isEnabled?(): Promise<boolean> };
 declare global {
@@ -20,7 +21,7 @@ declare global {
   }
 }
 
-export type Wallet = { id: string; name: string; api: Cip30; address: string; pkh: string };
+export type Wallet = { id: string; name: string; api: Cip30; address: string; hex: string; pkh: string };
 /** `code` is an i18n key suffix: error.<code>. */
 export class WalletError extends Error {
   constructor(public code: "no_wallet" | "wrong_network" | "refused" | "cancelled" | "empty") {
@@ -46,7 +47,22 @@ async function open(id: string): Promise<Wallet> {
   }
   if ((await api.getNetworkId()) !== 0) throw new WalletError("wrong_network");
   const hex = await api.getChangeAddress();
-  return { id, name: injected.name, api, address: toBech32(hex), pkh: pkhOf(hex) };
+  return { id, name: injected.name, api, address: toBech32(hex), hex, pkh: pkhOf(hex) };
+}
+
+const saidNo = (e: unknown) => (e as { code?: number })?.code === 3 || /declin|cancel|reject|refus/i.test(String((e as { info?: string })?.info ?? (e as Error)?.message ?? ""));
+
+/** Signs a text, not a transaction: free, and nothing goes to the network. Wallets differ in how they want the address. */
+export async function signMessage(w: Wallet, message: string) {
+  const payload = toHex(new TextEncoder().encode(message));
+  try {
+    return await w.api.signData(w.hex, payload);
+  } catch (e) {
+    if (saidNo(e)) throw new WalletError("cancelled");
+    return await w.api.signData(w.address, payload).catch((e2: unknown) => {
+      throw saidNo(e2) ? new WalletError("cancelled") : new Error(String((e as { info?: string })?.info ?? (e as Error)?.message ?? e));
+    });
+  }
 }
 
 const FIVE_ADA = "1a004c4b40"; // 5,000,000 lovelace as CBOR: CIP-30 wants the amount encoded, and Lace refuses a plain number
@@ -71,15 +87,19 @@ export async function walletState(w: Wallet) {
   return { utxos: utxos.filter((u) => u !== collateral), changeAddress: await w.api.getChangeAddress(), ...(collateral && { collateral }) };
 }
 
-type Ctx = { wallet: Wallet | null; connect(id: string): Promise<void>; disconnect(): void };
-const WalletCtx = createContext<Ctx>({ wallet: null, connect: async () => {}, disconnect: () => {} });
+/** `opening`: a wallet used before is being connected again, so it is too early to say "not connected". */
+type Ctx = { wallet: Wallet | null; opening: boolean; connect(id: string): Promise<Wallet>; disconnect(): void };
+const WalletCtx = createContext<Ctx>({ wallet: null, opening: false, connect: async () => Promise.reject(new WalletError("no_wallet")), disconnect: () => {} });
 const LAST = "jobsafe.wallet";
 
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [opening, setOpening] = useState(() => !!localStorage.getItem(LAST));
   const connect = useCallback(async (id: string) => {
-    setWallet(await open(id));
+    const w = await open(id);
+    setWallet(w);
     localStorage.setItem(LAST, id);
+    return w;
   }, []);
   const disconnect = useCallback(() => {
     localStorage.removeItem(LAST);
@@ -90,11 +110,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const id = localStorage.getItem(LAST);
     if (!id) return;
     const timer = setTimeout(async () => {
-      if (await window.cardano?.[id]?.isEnabled?.().catch(() => false)) connect(id).catch(() => {});
+      if (await window.cardano?.[id]?.isEnabled?.().catch(() => false)) await connect(id).catch(() => {});
+      setOpening(false);
     }, 400);
     return () => clearTimeout(timer);
   }, [connect]);
-  return <WalletCtx value={{ wallet, connect, disconnect }}>{children}</WalletCtx>;
+  return <WalletCtx value={{ wallet, opening, connect, disconnect }}>{children}</WalletCtx>;
 }
 
 export const useWallet = () => use(WalletCtx);

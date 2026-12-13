@@ -14,11 +14,17 @@ export function supabaseRepo(url: string, serviceRoleKey: string): Repo {
       return data as never;
     },
     async list(table, where = {}) {
-      let q = db.from(table).select("*");
-      for (const [k, v] of Object.entries(where)) q = q.eq(k, v as string);
-      const { data, error } = await q;
-      if (error) fail("list", error);
-      return (data ?? []) as never;
+      // Supabase answers with at most 1000 rows at a time.
+      const PAGE = 1000;
+      const rows: unknown[] = [];
+      for (let from = 0; ; from += PAGE) {
+        let q = db.from(table).select("*");
+        for (const [k, v] of Object.entries(where)) q = q.eq(k, v as string);
+        const { data, error } = await q.order(KEYS[table] as string).range(from, from + PAGE - 1);
+        if (error) fail("list", error);
+        rows.push(...(data ?? []));
+        if ((data?.length ?? 0) < PAGE) return rows as never;
+      }
     },
     async insert(table, row) {
       const { data, error } = await db.from(table).insert(row as never).select().single();

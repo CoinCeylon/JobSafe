@@ -31,14 +31,26 @@ export async function account(name: string, accountIndex: number): Promise<Actor
   return { name, wallet, address, pkh: deserializeAddress(address).pubKeyHash };
 }
 
-export async function api(method: string, path: string, body?: object) {
+/** Sessions by role. The scripts sign in with the test accounts, exactly like a person with a wallet. */
+const cookies = new Map<Actor, string>();
+
+export async function api(method: string, path: string, body?: object, who?: Actor) {
   const res = await fetch(API + path, {
     method,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...(who && cookies.has(who) && { cookie: cookies.get(who)! }) },
     body: body ? JSON.stringify(body) : undefined,
   });
   const json = (await res.json().catch(() => ({}))) as any;
+  const cookie = res.headers.get("set-cookie")?.split(";")[0];
+  if (who && cookie) cookies.set(who, cookie);
   return { status: res.status, json };
+}
+
+export async function signIn(who: Actor) {
+  const c = await api("POST", "/api/auth/challenge", { address: who.address });
+  const r = await api("POST", "/api/auth/sign-in", { nonce: c.json.nonce, ...(await who.wallet.signData(c.json.message, who.address)) }, who);
+  if (r.status !== 200) throw new Error(`Sign-in as ${who.name} → ${r.status} ${JSON.stringify(r.json)}`);
+  log(`${who.name} signed in as ${r.json.role}`);
 }
 
 async function awaitTx(hash: string) {
@@ -78,14 +90,14 @@ export async function ensureCollateral(a: Actor) {
   await sendAda(a, a.address, [5_000_000]);
 }
 
-/** build (API) → sign → submit → wait → report. */
-export async function act(who: Actor, method: string, path: string, body: object, report: (r: any) => object) {
-  const built = await api(method, path, { ...body, ...(await walletCtx(who)) });
+/** build (API) → sign → submit → wait → report. `session`: whose sign-in to use, when it is not the signer's. */
+export async function act(who: Actor, method: string, path: string, body: object, report: (r: any) => object, session = who) {
+  const built = await api(method, path, { ...body, ...(await walletCtx(who)) }, session);
   if (built.status !== 200) throw new Error(`${method} ${path} → ${built.status} ${JSON.stringify(built.json)}`);
   const hash = await who.wallet.submitTx(await who.wallet.signTx(built.json.unsignedTx, true));
   log(`${who.name}: ${method} ${path}`, scan(hash));
   await awaitTx(hash);
-  const s = await api("POST", "/api/tx/submitted", { ...report(built.json), txHash: hash });
+  const s = await api("POST", "/api/tx/submitted", { ...report(built.json), txHash: hash }, session);
   if (s.status !== 200) throw new Error(`tx/submitted → ${s.status} ${JSON.stringify(s.json)}`);
   return { ...built.json, txHash: hash };
 }
@@ -100,6 +112,7 @@ export async function actors() {
   if (slbfe.pkh !== process.env.SLBFE_PKH) {
     throw new Error(`SLBFE_PKH in .env (${process.env.SLBFE_PKH}) is not account 0 of the mnemonic (${slbfe.pkh})`);
   }
+  await signIn(slbfe);
   // Money: SLBFE pays fees; the demo worker needs ADA for two escrows + collateral.
   await ensureCollateral(slbfe);
   const workerAda = (await worker.wallet.getUtxos()).reduce((s, u) => s + lovelace(u), 0);

@@ -8,6 +8,8 @@ Built on **Cardano** and **Midnight**, with an **AI bot** that checks job ads in
 >
 > UniHack 2026 · Team **ByteForce**, NSBM Green University · Test networks only, no real money · A student project, not an official SLBFE service
 
+![The JobSafe home page](docs/img/home.png)
+
 | Check | Check in Sinhala | Not approved |
 |---|---|---|
 | ![An approved job](docs/img/verify.png) | ![The same page in Sinhala](docs/img/verify-si.png) | ![A job that is not registered](docs/img/unknown.png) |
@@ -23,10 +25,20 @@ Built on **Cardano** and **Midnight**, with an **AI bot** that checks job ads in
 
 | Problem | Feature | How |
 |---|---|---|
-| People can't tell real jobs from fake ones | **Check.** SLBFE signs each licence and job. A QR code or job number shows ✅ or ⚠️ | Cardano tokens held in a registry contract |
-| People forward ads instead of checking them | **Telegram bot.** Send the ad or a screenshot and get ✅, 🟡 or ⚠️ in your language | AI reads the ad; fixed rules and the registry decide |
+| People can't tell real jobs from fake ones | **Check.** SLBFE signs each licence and job. A QR code or job number shows "approved" or a warning, and the person can type the fee they were asked for to see if it is too high | Cardano tokens held in a registry contract |
+| People forward ads instead of checking them | **Telegram bot.** Send the ad or a screenshot and get a clear answer in your language: approved, be careful, or high risk | AI reads the ad; fixed rules and the registry decide |
 | Fees are paid first and lost | **Pay safely.** The fee is locked: 30% to the agency at visa, the rest at departure. If the worker hasn't left by the deadline, they take back what is still locked | Cardano escrow contract |
 | Workers fear revenge if they complain | **Report safely.** Only someone who really paid can report, once per agency, and nobody can see who it was | Zero-knowledge proof on Midnight |
+| Government work must be answerable | **Sign in and activity log.** Officers and agencies sign in with their wallet, no password, and see only their own desk. SLBFE approves a job or rejects it with a reason. Every decision is written down with who and when, and everybody can see SLBFE's decisions on a **public record** page | Signed message checked by the backend; each log line carries the hash of the line before it |
+
+### What each person sees
+
+| Person | How they get in | What they can do |
+|---|---|---|
+| Anyone | No account | Check a job, check the fee they were asked for, see the public record. In English, Sinhala and Tamil |
+| Worker | Connects the wallet they pay with | Pay the fee, follow it, take it back after the deadline, report the agency without a name |
+| Agency | Signs in with its wallet | Send job orders, see why one was rejected, print the QR poster, see its own fees |
+| SLBFE officer | Signs in with the SLBFE wallet | Approve or reject jobs, suspend an agency, record visa and departure, settle a dispute, read reports, save the activity log |
 
 ## Target audience, and who pays
 
@@ -70,9 +82,11 @@ flowchart LR
   end
 ```
 
-The backend only **prepares** transactions. Every signature is made in the user's own wallet. Step-by-step flows and contract rules: [docs/architecture.md](docs/architecture.md). Every design decision and its reason: [DECISIONS.md](DECISIONS.md).
+The backend only **prepares** transactions. Every signature is made in the user's own wallet. Signing in opens a desk, but it is never enough to approve a job or move money: the contracts still ask for the wallet's signature. Step-by-step flows and contract rules: [docs/architecture.md](docs/architecture.md). Every design decision and its reason: [DECISIONS.md](DECISIONS.md).
 
-![The SLBFE officer desk](docs/img/slbfe.png)
+| The SLBFE officer desk | The activity log |
+|---|---|
+| ![Fee payments on the officer desk](docs/img/slbfe.png) | ![Who did what, with the proof on Cardano](docs/img/activity.png) |
 
 ## Setup: try it in one command
 
@@ -89,6 +103,7 @@ docker compose up --build
 | <http://localhost:5173/verify/JOB-2026-001> | An approved job |
 | <http://localhost:5173/verify/JOB-2026-999> | A job nobody approved |
 | <http://localhost:5173/verify/JOB-2026-001?lang=si> | The same page in Sinhala (`ta` for Tamil) |
+| <http://localhost:5173/sign-in> | Choose **Officer or agency**, then press **SLBFE officer** or **Agency** to look around without a wallet |
 | <http://localhost:8000/docs> | The ad checker: open `POST /check`, then **Try it out** |
 
 This uses made-up sample data and needs no keys. Nothing is on-chain in this mode.
@@ -102,6 +117,7 @@ This uses made-up sample data and needs no keys. Nothing is on-chain in this mod
    | `SLBFE_PKH` | Key hash of the wallet that acts as SLBFE. Turns the chain on |
    | `SLBFE_TEST_MNEMONIC` | Test wallet for the sample data and the demo test. **Test funds only** |
    | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database ([tables](backend/README.md)). Empty = kept in memory |
+   | `SESSION_SECRET` | Optional. 32 characters or more. Empty = people sign in again after a restart |
    | `TELEGRAM_BOT_TOKEN` | Starts the Telegram bot |
    | `AI_PROVIDER`, `AI_API_KEY` | `gemini` or `anthropic` to read pictures. `mock` works without a key, for text ads only |
    | `MIDNIGHT_CONTRACT_ADDRESS` | Shown on the SLBFE desk after **Deploy contract** |
@@ -116,7 +132,16 @@ This uses made-up sample data and needs no keys. Nothing is on-chain in this mod
 
 3. Optional, for anonymous reports: `pnpm --filter @jobsafe/midnight compact` builds the proof files (54 MB). Then follow [frontend/README.md](frontend/README.md#anonymous-reports).
 
-To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [Lace](https://www.lace.io), set to **Preprod**. For development without Docker, see the READMEs in [backend](backend/README.md), [frontend](frontend/README.md), [ai-bot](ai-bot/README.md), [contracts/aiken](contracts/aiken/README.md) and [contracts/midnight](contracts/midnight/README.md).
+To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [Lace](https://www.lace.io), set to **Preprod**. The sample data uses four accounts of the one test wallet, so you can open every desk by switching the account in Lace:
+
+| Account | Signs in as |
+|---|---|
+| 0 | SLBFE officer |
+| 1 | Agency Blue Lotus (active) |
+| 2 | Agency Golden Gate (suspended) |
+| 3 | Worker with sample payments |
+
+For development without Docker, see the READMEs in [backend](backend/README.md), [frontend](frontend/README.md), [ai-bot](ai-bot/README.md), [contracts/aiken](contracts/aiken/README.md) and [contracts/midnight](contracts/midnight/README.md).
 
 ## Live on Cardano Preprod
 
@@ -130,7 +155,7 @@ To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [
 | Fee locked | [`fe6a2b94…`](https://preprod.cardanoscan.io/transaction/fe6a2b9414107f5c64acc2b531df110dca89177de8c8d3e5355917dea914e148) |
 | Visa recorded, agency gets 30% | [`c7c99d33…`](https://preprod.cardanoscan.io/transaction/c7c99d3304278f1139a1c436c60131081f1edee7e1196dd9c57cf8ced60a9e9a) |
 | Departure recorded, agency gets the rest | [`9e1b0241…`](https://preprod.cardanoscan.io/transaction/9e1b0241d9bc4941bc695c026058cc89117de2e4f557994603336a70833ea44d) |
-| Signed in the real Lace wallet | [fee locked](https://preprod.cardanoscan.io/transaction/f1aad367c52f5786103eeaf9977f80cf6d62dbd1e021d37d143cfb27f1d50aaa), [visa recorded](https://preprod.cardanoscan.io/transaction/cd2b282d04ee9072f7cf3b4438d53b81af3b3142f0c277320814e8e67df5f9dc) |
+| Signed in the real Lace wallet | [fee locked](https://preprod.cardanoscan.io/transaction/f1aad367c52f5786103eeaf9977f80cf6d62dbd1e021d37d143cfb27f1d50aaa), [visa recorded](https://preprod.cardanoscan.io/transaction/cd2b282d04ee9072f7cf3b4438d53b81af3b3142f0c277320814e8e67df5f9dc), [money taken back](https://preprod.cardanoscan.io/transaction/e462f422f3a1ff253f6a8e1c5340492b497b7e63347a3c750895b99357429f2e) |
 | Refund after the deadline | [`d0a9b176…`](https://preprod.cardanoscan.io/transaction/d0a9b176158e77d557797af3c78febc3e3548c7c0c369b0939531b1094ad356e) |
 
 **Midnight:** the reports contract is not on Preprod yet. The full flow was tested on a private Midnight network (see below).
@@ -141,21 +166,23 @@ To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [
 |---|---|---|
 | Cardano contracts | 26 of 26 | `pnpm contracts:check` |
 | Midnight contract | 9 of 9 | `pnpm --filter @jobsafe/midnight test` |
-| Backend | 64 of 64 | `pnpm test:backend` |
-| Web app | 10 of 10 | `pnpm test:web` |
+| Backend | 73 of 73 | `pnpm test:backend` |
+| Web app | 11 of 11 | `pnpm test:web` |
 | AI bot | 59 of 59 | `pnpm test:bot` |
-| Whole demo on real Preprod | 14 of 14, twice in a row | `pnpm e2e` |
-| AI ad reading (Gemini) | 23 of 23 right, no bad ad called ✅ | [docs/ai-eval.md](docs/ai-eval.md) |
+| Whole demo on real Preprod | 20 of 20 | `pnpm e2e` |
+| AI ad reading (Gemini) | 23 of 23 right, no bad ad called approved | [docs/ai-eval.md](docs/ai-eval.md) |
 
-`pnpm e2e` also tries two things that must fail: a worker recording their own visa, and a refund before the deadline. Both were refused. What was tested by hand: [docs/e2e-checklist.md](docs/e2e-checklist.md).
+`pnpm e2e` also tries things that must fail: reading the payment list without signing in, an agency deciding about a job, a worker recording their own visa (also with an officer's session but without the wallet), and a refund before the deadline. All were refused. What was tested by hand: [docs/e2e-checklist.md](docs/e2e-checklist.md).
 
 ## What is not done yet
 
-- **Wallet:** paying a fee and recording a visa work with the real Lace wallet on Preprod. The other buttons were tested with a stand-in that signs like a browser wallet.
+- **Wallet:** paying a fee, recording a visa and taking the money back work with the real Lace wallet on Preprod. Signing in and the other buttons were tested with a stand-in that signs like a browser wallet.
 - **Midnight:** the report flow works on a private network with a stand-in for Lace: one report is counted, a second is refused. It has not run on Preprod.
 - **AI:** the 23 test ads were written by us. Accuracy on real ads will be different.
 - **Translations:** the Sinhala and Tamil texts are machine-written and need a native speaker's check.
-- **One SLBFE key:** today one key can approve, suspend and settle disputes. A real service needs several officers to sign together. See the [roadmap](docs/adoption-brief.md#roadmap).
+- **One SLBFE key:** today one key can approve, suspend and settle disputes, so the activity log shows the wallet, not the officer's name. A real service needs a key for each officer, and several officers to sign together. See the [roadmap](docs/adoption-brief.md#roadmap).
+- **Activity log:** a changed or removed old line is noticed, but somebody with full access to our database could rewrite the whole log. Anchoring it on Cardano once a day is on the roadmap.
+- **No limit on requests yet.** A public server needs one, in front of the app.
 - **No outside security audit.** The agencies and jobs in the sample data are made up.
 
 ## License

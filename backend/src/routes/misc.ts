@@ -1,8 +1,12 @@
 import { addVKeyWitnessSetToTransaction } from "@meshsdk/core-cst";
 import { Router } from "express";
 import { z } from "zod";
+import { recordActivity, type Action } from "../activity.js";
+import { need } from "../auth.js";
+import { findEscrow } from "../chain/read.js";
 import type { Deps } from "../deps.js";
 import { HttpError, notFound, txHash } from "../http.js";
+import { wasPrepared } from "../prepared.js";
 import { invalidate } from "../services/status.js";
 import { RED_FLAGS } from "../verdict.js";
 import { complaintCount, evaluate } from "./verify.js";
@@ -14,6 +18,9 @@ const ESCROW_STAGE: Record<string, string> = {
   refund: "Refunded",
   resolve: "Resolved",
 };
+
+const ESCROW_ACTION = { fund: "fee_locked", visa: "visa_recorded", departure: "departure_recorded", refund: "fee_returned", resolve: "dispute_settled" } as const satisfies Record<string, Action>;
+const STATUS_ACTION = { Active: "suspension_lifted", Suspended: "licence_suspended", Revoked: "licence_revoked" } as const satisfies Record<string, Action>;
 
 export function miscRoutes(deps: Deps) {
   const r = Router();
@@ -55,28 +62,45 @@ export function miscRoutes(deps: Deps) {
       ])
       .parse(req.body);
     const at = new Date(deps.now()).toISOString();
+    const byWorker = b.kind === "escrow" && (b.action === "fund" || b.action === "refund");
+    const who = byWorker ? null : need(res, "slbfe");
+    if (b.kind !== "midnight_register") {
+      const what = b.kind === "escrow" ? `escrow:${b.id}:${b.action}` : b.kind === "licence_status" ? `licence_status:${b.id}:${b.status}` : `${b.kind}:${b.id}`;
+      if (!wasPrepared(deps, b.txHash, what)) throw new HttpError(409, "This transaction was not prepared here");
+    }
+    const log = (action: Action, licence_no: string | null) => recordActivity(deps, who, { action, subject: b.id, licence_no, tx_hash: b.txHash });
+    const licenceOf = async (jobId: string) => (await repo.get("job_orders", jobId))?.licence_no ?? null;
     if (b.kind === "licence") {
       if (!(await repo.get("agencies", b.id))) throw notFound("Licence");
       await repo.update("agencies", b.id, { status: "Active", tx_hash: b.txHash });
+      await log("licence_issued", b.id);
     } else if (b.kind === "licence_status") {
       await repo.update("agencies", b.id, { status: b.status, tx_hash: b.txHash });
+      await log(STATUS_ACTION[b.status], b.id);
     } else if (b.kind === "job") {
-      if (!(await repo.get("job_orders", b.id))) throw notFound("Job order");
+      const job = await repo.get("job_orders", b.id);
+      if (!job) throw notFound("Job order");
       await repo.update("job_orders", b.id, { status: "Active", tx_hash: b.txHash });
+      await log("job_approved", job.licence_no);
     } else if (b.kind === "midnight_register") {
       const e = await repo.get("escrows", b.id);
       if (!e) throw notFound("Escrow");
       if (!e.commitment) throw new HttpError(409, "Escrow has no Midnight commitment");
       await repo.update("escrows", b.id, { midnight_tx: b.txHash });
+      await log("reports_on", await licenceOf(e.job_order_id));
     } else {
       const e = await repo.get("escrows", b.id);
       if (!e) throw notFound("Escrow");
+      if (e.tx_hashes.some((x) => x.txHash === b.txHash)) return void res.json({ ok: true }); // told twice
+      // Anyone can ask for a refund transaction to be built, so "refunded" counts only when the money has left the contract.
+      if (b.action === "refund" && (await findEscrow(deps.chain(), b.id))) throw new HttpError(409, "The network has not confirmed this refund yet");
       const utxo_ref = b.action === "fund" ? `${b.txHash}#0` : b.action === "visa" ? `${b.txHash}#1` : null;
       await repo.update("escrows", b.id, {
         stage: ESCROW_STAGE[b.action],
         utxo_ref,
         tx_hashes: [...e.tx_hashes, { action: b.action, txHash: b.txHash, at }],
       });
+      await log(ESCROW_ACTION[b.action], await licenceOf(e.job_order_id));
     }
     invalidate(b.id);
     res.json({ ok: true });

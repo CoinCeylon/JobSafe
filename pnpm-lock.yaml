@@ -214,7 +214,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   contracts/midnight:
     dependencies:
@@ -229,7 +229,7 @@ importers:
         version: 6.0.0
       '@midnightntwrk/midnight-js-indexer-public-data-provider':
         specifier: 6.0.0
-        version: 6.0.0
+        version: 6.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@midnightntwrk/midnight-js-level-private-state-provider':
         specifier: 6.0.0
         version: 6.0.0
@@ -244,7 +244,7 @@ importers:
         version: 6.0.0
       '@midnightntwrk/testkit-js':
         specifier: 6.0.0
-        version: 6.0.0(@effect/platform@0.97.2(effect@3.22.6))(bare-buffer@3.7.4)(debug@4.4.3)(tar-stream@3.3.0(bare-buffer@3.7.4))
+        version: 6.0.0(@effect/platform@0.97.2(effect@3.22.6))(bare-buffer@3.7.4)(debug@4.4.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tar-stream@3.3.0(bare-buffer@3.7.4))
       '@midnightntwrk/wallet-sdk':
         specifier: 2.0.1
         version: 2.0.1(@effect/platform@0.97.2(effect@3.22.6))(tar-stream@3.3.0(bare-buffer@3.7.4))(testcontainers@12.2.2(bare-buffer@3.7.4))(ws@8.23.2)
@@ -260,17 +260,17 @@ importers:
         version: 7.0.2
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   frontend:
     dependencies:
-      '@fontsource-variable/inter':
-        specifier: 5.3.2
-        version: 5.3.2
       '@fontsource-variable/noto-sans-sinhala':
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource-variable/noto-sans-tamil':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/public-sans':
         specifier: 5.3.1
         version: 5.3.1
       '@midnight-ntwrk/compact-runtime':
@@ -303,6 +303,9 @@ importers:
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      lucide-react:
+        specifier: 1.91.0
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       qrcode.react:
         specifier: 4.2.0
         version: 4.2.0(react@19.3.1)
@@ -630,14 +633,14 @@ packages:
     resolution: {integrity: sha512-vBZP4NlzfOlerQTnba4aqZoMhE/a9HY7HRqoOPaETQcSQuWEIyZMHGfVu6w9wGtGK5fED5qRs2DteVCjOH60sA==}
     engines: {node: '>=14'}
 
-  '@fontsource-variable/inter@5.3.2':
-    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
-
   '@fontsource-variable/noto-sans-sinhala@5.3.1':
     resolution: {integrity: sha512-q9tUDcXHK5kw0gaQusZ4CczoMwcqBrAMOKXGfkHh1BiIupElyfqPuMmBt0t/vJzS21Aak/cMQxNsU+46LQpubQ==}
 
   '@fontsource-variable/noto-sans-tamil@5.3.1':
     resolution: {integrity: sha512-IShW2ZlFrjBB8vKvfre6Y/kQigbTJDy8r5xVb5UNIhzcH1DqSlBmzjvhoPB/ORcisVeDk6hdUGBsyypqnUsftg==}
+
+  '@fontsource-variable/public-sans@5.3.1':
+    resolution: {integrity: sha512-CqFfKAccDwwTjSB+8xcAyiCbOcd9V35/Jm/X01OjmAkzTX5+MO78vw09oNfX9qxYcdEf+/wTc0X0SjcEIkMXEQ==}
 
   '@foxglove/crc@0.0.3':
     resolution: {integrity: sha512-DjIZsnL3CyP/yQ/vUYA9cjrD0a/8YXejI5ZmsaOiT16cLfZcTwaCxIN01/ys4jsy+dZCQ/9DnWFn7AEFbiMDaA==}
@@ -2582,6 +2585,15 @@ packages:
   lru-cache@10.4.3:
     resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
 
+  lucide-react@1.91.0:
+    resolution: {integrity: sha512-v8ouIvdloBZ/EMVvyCNvQ9wipkMRlo0XKEotm8cQdquuZOwfhUdh8WFSdCJpejPrFGC6Pjv2PbFajRVH8oZ7Ug==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
@@ -3472,20 +3484,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@apollo/client@4.3.9(graphql-ws@6.5.0(graphql@17.1.0)(ws@8.23.2))(graphql@17.1.0)(rxjs@7.8.2)':
-    dependencies:
-      '@graphql-typed-document-node/core': 3.2.0(graphql@17.1.0)
-      '@wry/caches': 1.0.1
-      '@wry/equality': 0.5.7
-      '@wry/trie': 0.5.0
-      graphql: 17.1.0
-      graphql-tag: 2.12.7(graphql@17.1.0)
-      optimism: 0.18.1
-      rxjs: 7.8.2
-      tslib: 2.9.1
-    optionalDependencies:
-      graphql-ws: 6.5.0(graphql@17.1.0)(ws@8.23.2)
-
   '@balena/dockerignore@1.0.2': {}
 
   '@biglup/is-cid@1.0.3':
@@ -3702,11 +3700,11 @@ snapshots:
 
   '@fastify/busboy@2.1.1': {}
 
-  '@fontsource-variable/inter@5.3.2': {}
-
   '@fontsource-variable/noto-sans-sinhala@5.3.1': {}
 
   '@fontsource-variable/noto-sans-tamil@5.3.1': {}
+
+  '@fontsource-variable/public-sans@5.3.1': {}
 
   '@foxglove/crc@0.0.3': {}
 
@@ -4045,30 +4043,6 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@midnightntwrk/midnight-js-indexer-public-data-provider@6.0.0':
-    dependencies:
-      '@apollo/client': 4.3.9(graphql-ws@6.5.0(graphql@17.1.0)(ws@8.23.2))(graphql@17.1.0)(rxjs@7.8.2)
-      '@graphql-typed-document-node/core': 3.2.0(graphql@17.1.0)
-      '@midnightntwrk/midnight-js-protocol': 6.0.0
-      '@midnightntwrk/midnight-js-types': 6.0.0
-      '@midnightntwrk/midnight-js-utils': 6.0.0
-      buffer: 6.0.3
-      cross-fetch: 4.1.0
-      graphql: 17.1.0
-      graphql-ws: 6.5.0(graphql@17.1.0)(ws@8.23.2)
-      isomorphic-ws: 5.0.0(ws@8.23.2)
-      rxjs: 7.8.2
-      ws: 8.23.2
-    transitivePeerDependencies:
-      - '@fastify/websocket'
-      - bufferutil
-      - crossws
-      - encoding
-      - react
-      - react-dom
-      - subscriptions-transport-ws
-      - utf-8-validate
-
   '@midnightntwrk/midnight-js-indexer-public-data-provider@6.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@apollo/client': 4.3.9(graphql-ws@6.5.0(graphql@17.1.0)(ws@8.23.2))(graphql@17.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rxjs@7.8.2)
@@ -4145,13 +4119,13 @@ snapshots:
       effect: 3.22.6
       tslib: 2.9.1
 
-  '@midnightntwrk/testkit-js@6.0.0(@effect/platform@0.97.2(effect@3.22.6))(bare-buffer@3.7.4)(debug@4.4.3)(tar-stream@3.3.0(bare-buffer@3.7.4))':
+  '@midnightntwrk/testkit-js@6.0.0(@effect/platform@0.97.2(effect@3.22.6))(bare-buffer@3.7.4)(debug@4.4.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tar-stream@3.3.0(bare-buffer@3.7.4))':
     dependencies:
       '@midnightntwrk/dapp-connector-api': 4.1.0
       '@midnightntwrk/midnight-js-compact': 6.0.0
       '@midnightntwrk/midnight-js-contracts': 6.0.0
       '@midnightntwrk/midnight-js-http-client-proof-provider': 6.0.0
-      '@midnightntwrk/midnight-js-indexer-public-data-provider': 6.0.0
+      '@midnightntwrk/midnight-js-indexer-public-data-provider': 6.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@midnightntwrk/midnight-js-level-private-state-provider': 6.0.0
       '@midnightntwrk/midnight-js-node-zk-config-provider': 6.0.0
       '@midnightntwrk/midnight-js-protocol': 6.0.0
@@ -5220,15 +5194,6 @@ snapshots:
     optionalDependencies:
       vite: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
-  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vitest/spy': 5.1.2
-      estree-walker: 3.0.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      vite: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
-
   '@vitest/spy@5.1.2': {}
 
   '@wry/caches@1.0.1':
@@ -6150,6 +6115,12 @@ snapshots:
 
   lru-cache@10.4.3: {}
 
+  lucide-react@1.91.0(@types/react@19.3.3)(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
+
   magic-string@1.4.5:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -6977,21 +6948,6 @@ snapshots:
       tsx: 4.23.15
       yaml: 2.9.1
 
-  vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1):
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.34
-      rolldown: 1.4.0
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 24.19.4
-      esbuild: 0.28.2
-      fsevents: 2.3.3
-      napi-windows-process-start-time: 0.1.0
-      tsx: 4.23.15
-      yaml: 2.9.1
-
   vitest@5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
@@ -7007,27 +6963,6 @@ snapshots:
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       vite: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 24.19.4
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.5
-      tinyexec: 1.5.1
-      tinyglobby: 0.2.17
-      vite: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 24.19.4

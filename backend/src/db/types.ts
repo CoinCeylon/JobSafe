@@ -27,6 +27,8 @@ export type JobOrderRow = {
   expires_at: number | null;
   token_unit: string | null;
   tx_hash: string | null;
+  /** Why SLBFE said no. For the agency only, never on the public page. */
+  review_note?: string | null;
 };
 
 export type TxEntry = { action: string; txHash: string; at: string };
@@ -58,12 +60,28 @@ export type ComplaintRow = {
 
 export type BotCheckRow = { id?: string; verdict: string; extracted: unknown; created_at?: string };
 
+/** One line of the activity log, see activity.ts. `at` is POSIX ms. */
+export type ActivityRow = {
+  n: number;
+  at: number;
+  actor_role: string;
+  actor_pkh: string | null;
+  action: string;
+  subject: string;
+  licence_no: string | null;
+  note: string | null;
+  tx_hash: string | null;
+  prev_hash: string;
+  hash: string;
+};
+
 export type Tables = {
   agencies: AgencyRow;
   job_orders: JobOrderRow;
   escrows: EscrowRow;
   complaints: ComplaintRow;
   bot_checks: BotCheckRow;
+  activity: ActivityRow;
 };
 
 export const KEYS: { [T in keyof Tables]: keyof Tables[T] & string } = {
@@ -72,6 +90,7 @@ export const KEYS: { [T in keyof Tables]: keyof Tables[T] & string } = {
   escrows: "id",
   complaints: "id",
   bot_checks: "id",
+  activity: "n",
 };
 
 /** Tiny table API that both the in-memory store and Supabase implement. */

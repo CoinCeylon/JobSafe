@@ -80,8 +80,10 @@ export function useChainAction() {
       const { unsignedTx } = await api<{ unsignedTx: string }>(req.method ?? "POST", req.path, { ...req.body, ...funds });
       const txHash = await signAndSend(wallet, unsignedTx);
       setState({ step: "pending", txHash });
-      const recorded = await record({ ...req.report, txHash });
-      const confirmed = (await waitForNetwork(txHash)) && recorded;
+      // The server believes a refund only when the network has it, so it may have to be told again.
+      const told = { ...req.report, txHash };
+      const early = await record(told);
+      const confirmed = (await waitForNetwork(txHash)) && (early || (await record(told)));
       await queries.invalidateQueries();
       setState(confirmed ? { step: "done", txHash } : { step: "error", code: "slow", detail: txHash });
       if (confirmed) showDone(txHash);

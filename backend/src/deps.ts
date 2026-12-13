@@ -9,6 +9,10 @@ export type Deps = {
   chain: () => ChainCtx;
   now: () => number;
   frontendUrl: string;
+  /** Signs the session cookies. Random at every start when not given: everybody signs in again after a restart. */
+  sessionSecret?: string;
+  /** Sample sign-in without a wallet. Works only while no SLBFE key is set. */
+  demoAccess?: boolean;
   /** Public facts the web app needs at runtime. Never a secret. */
   publicConfig?: { slbfe_pkh?: string; midnight_contract?: string; telegram_bot?: string };
 };
