@@ -19,7 +19,7 @@ const API = process.env.BACKEND_URL ?? "http://localhost:4000";
 const provider =
   process.env.CHAIN_PROVIDER === "blockfrost"
     ? new BlockfrostProvider(need("BLOCKFROST_PROJECT_ID"))
-    : new KoiosProvider("preprod", process.env.KOIOS_API_TOKEN as string);
+    : new KoiosProvider("preprod", (process.env.KOIOS_API_TOKEN || undefined) as string); // not "": that is sent as a blank login and every address looks empty
 const words = need("SLBFE_TEST_MNEMONIC").trim().split(/\s+/);
 const seed = JSON.parse(readFileSync(new URL("./seed-data.json", import.meta.url), "utf8"));
 const scan = (h: string) => `https://preprod.cardanoscan.io/transaction/${h}`;
