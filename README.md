@@ -141,7 +141,7 @@ To sign in the browser, use a Cardano wallet with the CIP-30 standard, such as [
 |---|---|---|
 | Cardano contracts | 26 of 26 | `pnpm contracts:check` |
 | Midnight contract | 9 of 9 | `pnpm --filter @jobsafe/midnight test` |
-| Backend | 62 of 62 | `pnpm test:backend` |
+| Backend | 64 of 64 | `pnpm test:backend` |
 | Web app | 10 of 10 | `pnpm test:web` |
 | AI bot | 59 of 59 | `pnpm test:bot` |
 | Whole demo on real Preprod | 14 of 14, twice in a row | `pnpm e2e` |

@@ -24,8 +24,6 @@ Record the screen first, without talking. Record the voice after. Then cut out t
    |---|---|---|
    | SLBFE officer | <http://localhost:5173/slbfe> | `JobSafe SLBFE (test)`, Cardano #1 |
    | Worker | <http://127.0.0.1:5173/verify/JOB-2026-001> | Lace Wallet #0, Cardano #0 |
-
-   Both wallets need collateral: Lace → Settings → Account management → the Cardano account → Collateral.
 5. Make the payment for the refund scene: in the worker tab press **Pay fee safely**, tick **Test network only: use a deadline that has already passed**, and pay. Its **Get my money back** button is then ready.
 6. **Never record** the recovery phrase, the Lace password, `.env` or the admin key.
 

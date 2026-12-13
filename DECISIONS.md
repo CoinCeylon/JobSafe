@@ -125,4 +125,5 @@ Main decisions for JobSafe, newest at the bottom of each phase. Each entry: what
 |---|---|---|---|
 | D7.1 | The README lists **what is not done yet**, and marks what was tested with a stand-in wallet. | Judges can trust the rest of it. | Leave the gaps out. |
 | D7.2 | Collateral is asked for in the **CIP-30 encoding**, then without an amount, then found as a plain 5 ADA coin. | Lace refuses a plain number; wallets differ. Found in the first test with the real Lace. | Support Lace only. |
+| D7.4 | **Nobody has to set collateral by hand.** If the wallet offers none, a normal coin is used, with at most 5 ADA at stake; the transaction returns the rest. | Lace could not set it for a wallet with one big coin, and a job seeker should never see the word. Confirmed on Preprod. | Explain the Lace menu. |
 | D7.3 | The payment page has a **test option: a deadline that has already passed**. | Anyone can try the refund in a minute instead of waiting 14 days. It must go before real use. | Seeded payments only (they belong to the test wallet). |

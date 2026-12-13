@@ -1,6 +1,7 @@
 // End-to-end transaction tests, fully offline: real Aiken scripts from plutus.json are
 // evaluated locally by Mesh (Scalus). No Blockfrost, no real wallet, no secrets —
 // throwaway wallets are generated in memory for each run.
+import { deserializeTx } from "@meshsdk/core-cst";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   MeshWallet,
@@ -182,6 +183,21 @@ describe("escrow lifecycle", () => {
     const e = escrow({ deadline: Date.now() - 3_600_000 });
     const tx = await buildRefund(ctx, escrowUtxo(e, "Funded", e.fee), e, worker.ctx);
     expect(await worker.wallet.signTx(tx, false)).toBeTypeOf("string");
+  });
+
+  it("a wallet with one big coin and no collateral set puts only 5 ADA at stake", async () => {
+    const e = escrow({ deadline: Date.now() - 3_600_000 });
+    const { collateral: _none, ...oneCoin } = worker.ctx;
+    const body = deserializeTx(await buildRefund(ctx, escrowUtxo(e, "Funded", e.fee), e, oneCoin)).body();
+    expect(body.totalCollateral()).toBe(5_000_000n);
+    expect(body.collateralReturn()!.amount().coin()).toBe(995_000_000n);
+    expect(body.collateralReturn()!.address().toBech32()).toBe(worker.address);
+  });
+
+  it("a wallet with only small coins gets a clear message", async () => {
+    const e = escrow({ deadline: Date.now() - 3_600_000 });
+    const small = { utxos: [utxo(worker.address, 3_000_000)], changeAddress: worker.address };
+    await expect(buildRefund(ctx, escrowUtxo(e, "Funded", e.fee), e, small)).rejects.toThrow(/collateral/);
   });
 
   it("worker refunds the remaining 70% after visa", async () => {
