@@ -11,6 +11,7 @@ import { ada, date, dateTime } from "../lib/format";
 import { useLang } from "../lib/i18n";
 import { newEscrowSecret } from "../lib/secrets";
 import { useWallet } from "../lib/wallet";
+import { SignInForm } from "./SignIn";
 import { useJobCheck } from "./Verify";
 
 const ReportForm = lazy(() => import("../components/ReportForm"));
@@ -20,33 +21,20 @@ const VISA_SHARE = 30; // same as VISA_SHARE_BPS in the backend
 
 export default function Worker() {
   const { t } = useLang();
-  const { wallet } = useWallet();
+  const { wallet, opening } = useWallet();
   const [params] = useSearchParams();
   const jobId = params.get("job");
+  if (!jobId && !wallet) return opening ? <Loading text="…" /> : <SignInForm to="worker" />;
   return (
     <>
       {jobId && <PayCard jobId={jobId} />}
-      {(wallet || !jobId) && (
+      {wallet && (
         <div className="wrap py-6 sm:py-9">
           <h1 className="mb-5 text-[1.7rem] leading-tight font-extrabold tracking-tight sm:text-[2.4rem]">{t("worker.title")}</h1>
-          {wallet ? <MyPayments pkh={wallet.pkh} /> : <ConnectCard />}
+          <MyPayments pkh={wallet.pkh} />
         </div>
       )}
     </>
-  );
-}
-
-function ConnectCard() {
-  const { t } = useLang();
-  const [open, setOpen] = useState(false);
-  return (
-    <EmptyState icon={WalletIcon}>
-      <p>{t("worker.connect")}</p>
-      <button className="btn btn-primary mt-4" onClick={() => setOpen(true)}>
-        {t("nav.connect")}
-      </button>
-      {open && <WalletPicker onClose={() => setOpen(false)} />}
-    </EmptyState>
   );
 }
 

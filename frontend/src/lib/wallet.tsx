@@ -87,12 +87,14 @@ export async function walletState(w: Wallet) {
   return { utxos: utxos.filter((u) => u !== collateral), changeAddress: await w.api.getChangeAddress(), ...(collateral && { collateral }) };
 }
 
-type Ctx = { wallet: Wallet | null; connect(id: string): Promise<Wallet>; disconnect(): void };
-const WalletCtx = createContext<Ctx>({ wallet: null, connect: async () => Promise.reject(new WalletError("no_wallet")), disconnect: () => {} });
+/** `opening`: a wallet used before is being connected again, so it is too early to say "not connected". */
+type Ctx = { wallet: Wallet | null; opening: boolean; connect(id: string): Promise<Wallet>; disconnect(): void };
+const WalletCtx = createContext<Ctx>({ wallet: null, opening: false, connect: async () => Promise.reject(new WalletError("no_wallet")), disconnect: () => {} });
 const LAST = "jobsafe.wallet";
 
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [opening, setOpening] = useState(() => !!localStorage.getItem(LAST));
   const connect = useCallback(async (id: string) => {
     const w = await open(id);
     setWallet(w);
@@ -108,11 +110,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const id = localStorage.getItem(LAST);
     if (!id) return;
     const timer = setTimeout(async () => {
-      if (await window.cardano?.[id]?.isEnabled?.().catch(() => false)) connect(id).catch(() => {});
+      if (await window.cardano?.[id]?.isEnabled?.().catch(() => false)) await connect(id).catch(() => {});
+      setOpening(false);
     }, 400);
     return () => clearTimeout(timer);
   }, [connect]);
-  return <WalletCtx value={{ wallet, connect, disconnect }}>{children}</WalletCtx>;
+  return <WalletCtx value={{ wallet, opening, connect, disconnect }}>{children}</WalletCtx>;
 }
 
 export const useWallet = () => use(WalletCtx);

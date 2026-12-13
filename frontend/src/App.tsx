@@ -7,6 +7,7 @@ import { TxToast } from "./components/TxToast";
 import { Loading } from "./components/ui";
 import { ApiError } from "./lib/api";
 import { LangProvider, useLang } from "./lib/i18n";
+import { useOwnPage } from "./lib/session";
 import { WalletProvider } from "./lib/wallet";
 import Home from "./pages/Home";
 import Verify from "./pages/Verify";
@@ -30,17 +31,10 @@ const queries: QueryClient = new QueryClient({
   }),
 });
 
-const FOOT = [
-  ["/worker", "nav.my_payments"],
-  ["/record", "nav.record"],
-  ["/agency", "nav.agency"],
-  ["/slbfe", "nav.slbfe"],
-  ["/privacy", "nav.privacy"],
-] as const;
-
 function Layout() {
   const { t } = useLang();
   const { pathname } = useLocation();
+  const foot = [useOwnPage() ?? (["/sign-in", "nav.sign_in"] as const), ["/record", "nav.record"] as const, ["/privacy", "nav.privacy"] as const];
   useEffect(() => void scrollTo(0, 0), [pathname]);
   return (
     <div className="flex min-h-dvh flex-col">
@@ -68,7 +62,7 @@ function Layout() {
             <Phone aria-hidden size={16} className="text-pine" />
             {t("footer.hotline")}
           </a>
-          {FOOT.map(([to, key]) => (
+          {foot.map(([to, key]) => (
             <Link key={to} to={to} className="flex min-h-11 items-center font-medium hover:text-ink hover:underline">
               {t(key)}
             </Link>

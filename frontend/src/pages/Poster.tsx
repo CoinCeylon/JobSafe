@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router";
 import { Alert, ErrorState, Loading, Rosette } from "../components/ui";
 import { date, money } from "../lib/format";
 import { translate } from "../lib/i18n";
+import { Desk } from "./SignIn";
 import { useJobCheck } from "./Verify";
 
 const site = () => import.meta.env.VITE_FRONTEND_URL || location.origin;
@@ -11,6 +12,10 @@ const site = () => import.meta.env.VITE_FRONTEND_URL || location.origin;
 /** One A4 page. "Save as PDF" in the print window gives a file for WhatsApp or Facebook. */
 export default function Poster() {
   const { jobId = "" } = useParams();
+  return <Desk role="agency">{() => <PosterPage jobId={jobId} />}</Desk>;
+}
+
+function PosterPage({ jobId }: { jobId: string }) {
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-4 py-6 print:max-w-none print:p-0">
       <div className="no-print flex flex-wrap justify-between gap-3">

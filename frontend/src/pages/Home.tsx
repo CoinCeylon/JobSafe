@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Building2, CircleCheck, ExternalLink, EyeOff, Hash, Lock, MessagesSquare, OctagonX, Search, Send, User, X, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Building2, CircleCheck, ExternalLink, EyeOff, Hash, Lock, MessagesSquare, OctagonX, PlaneTakeoff, Search, Send, Stamp, Undo2, User, X, type LucideIcon } from "lucide-react";
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { Rosette, StatusPill } from "../components/ui";
@@ -79,7 +79,7 @@ export default function Home() {
         </section>
       )}
 
-      <FeeJourney />
+      <MoneySteps />
       <ReportSection />
       <Facts />
     </>
@@ -160,58 +160,63 @@ function SampleAds() {
   );
 }
 
-// Where the first 3 and the other 7 coins are after each step: 0 = worker, 1 = locked, 2 = agency.
-const STEPS: [1 | 2 | 3 | 4, number, number][] = [
-  [1, 1, 1],
-  [2, 2, 1],
-  [3, 2, 2],
-  [4, 2, 0],
+const FEE = 100_000;
+const rupees = (n: number) => `Rs.\u00a0${n.toLocaleString("en-US")}`;
+// What the agency has after each step. The rest is still locked.
+const STEPS: [1 | 2 | 3, LucideIcon, number][] = [
+  [1, Lock, 0],
+  [2, Stamp, 30_000],
+  [3, PlaneTakeoff, FEE],
 ];
 
-function FeeJourney() {
+/** One example, three pictures side by side. Nothing to press, so nobody can miss a step. */
+function MoneySteps() {
   const { t } = useLang();
-  const [step, setStep] = useState(0);
-  const [n, visaShare, rest] = STEPS[step]!;
-  const places: [Key, LucideIcon, string][] = [
-    ["home.fee.you", User, "border-line bg-white"],
-    ["home.fee.locked", Lock, "border-[#bcd2c5] bg-[#e6efe9]"],
-    ["home.fee.agency", Building2, "border-line bg-white"],
-  ];
   return (
     <section className="py-10 sm:py-18">
-      <div className="wrap grid items-center gap-x-16 gap-y-7 lg:grid-cols-[1fr_1.7fr]">
-        <div className="min-w-0">
-          <h2 className="text-[1.7rem] leading-[1.1] font-bold tracking-tight sm:text-[2.4rem]">{t("home.fee.title")}</h2>
-          <p className="mt-3 text-[17px] text-muted">{t("home.fee.sub")}</p>
-          <p key={n} aria-live="polite" className="mt-5 min-h-19 animate-up text-lg leading-snug font-semibold">
-            {t(`home.fee.say${n}`)}
-          </p>
-        </div>
-        <div className="min-w-0">
-          <div aria-hidden className="relative flex gap-2.5 [--gap:17px] [--s:16px] sm:[--gap:30px] sm:[--s:24px]">
-            {places.map(([key, Icon, look]) => (
-              <div key={key} className={`h-42 min-w-0 flex-1 rounded-[10px] border px-1 pt-4 text-center ${look}`}>
-                <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm leading-tight font-bold sm:text-base">
-                  <Icon size={20} className="text-pine" />
-                  {t(key)}
+      <div className="wrap">
+        <h2 className="text-[1.7rem] leading-[1.1] font-bold tracking-tight sm:text-[2.4rem]">{t("home.fee.title")}</h2>
+        <p className="mt-2.5 text-[17px] text-muted">{t("home.fee.sub", { fee: rupees(FEE) })}</p>
+        <ol className="mt-7 grid gap-4 lg:grid-cols-3">
+          {STEPS.map(([n, Icon, agency]) => (
+            <li key={n} className="card flex flex-col">
+              <h3 className="flex items-center gap-3 text-xl leading-snug font-bold">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pine text-white">
+                  <Icon aria-hidden size={20} />
                 </span>
+                {n}. {t(`home.fee.step${n}`)}
+              </h3>
+              <p className="mt-3 mb-5 text-muted">{t(`home.fee.say${n}`)}</p>
+              <div aria-hidden className="mt-auto flex h-7 gap-[3px] overflow-hidden rounded-md">
+                {agency > 0 && <span className="bar-in bar-seen bg-ochre" style={{ width: `${(agency / FEE) * 100}%` }} />}
+                {agency < FEE && <span className="flex-1 bg-pine" />}
               </div>
-            ))}
-            {Array.from({ length: 10 }, (_, i) => (
-              <span key={i} className="coin" style={{ "--c": i < 3 ? visaShare : rest, "--i": i, "--x": `calc(${(i % 5) - 2} * var(--gap))`, "--y": `${Math.floor(i / 5) * 30}px` } as CSSProperties} />
-            ))}
-          </div>
-          <div role="group" aria-label={t("home.fee.title")} className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {STEPS.map(([x], i) => (
-              <button
-                key={x}
-                aria-pressed={step === i}
-                onClick={() => setStep(i)}
-                className={`min-h-12 cursor-pointer rounded-lg border px-2.5 py-1 text-[15px] leading-tight font-semibold transition-colors ${step === i ? "border-pine bg-pine text-white" : "border-edge bg-white hover:border-pine"}`}
-              >
-                {t(`home.fee.step${x}`)}
-              </button>
-            ))}
+              <dl className="mt-3 space-y-1 text-[15px]">
+                {(
+                  [
+                    ["home.fee.locked", FEE - agency, "bg-pine"],
+                    ["home.fee.agency", agency, "bg-ochre"],
+                  ] as const
+                ).map(([key, amount, colour]) => (
+                  <div key={key} className={`flex items-center justify-between gap-3 ${amount ? "" : "text-muted"}`}>
+                    <dt className="flex items-center gap-2">
+                      <span aria-hidden className={`size-3 shrink-0 rounded-[3px] ${colour} ${amount ? "" : "opacity-30"}`} />
+                      {t(key)}
+                    </dt>
+                    <dd className="font-bold whitespace-nowrap tabular-nums">{rupees(amount)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 flex items-start gap-4 rounded-[10px] bg-leaf-soft p-5 sm:items-center sm:p-6">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-leaf text-white">
+            <Undo2 aria-hidden size={20} />
+          </span>
+          <div>
+            <h3 className="text-xl leading-snug font-bold">{t("home.fee.back")}</h3>
+            <p className="mt-1 text-muted">{t("home.fee.back_text")}</p>
           </div>
         </div>
       </div>

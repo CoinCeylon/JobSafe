@@ -7,7 +7,7 @@
 | `/worker` | Job seekers | Pay the fee into escrow, follow the steps, get money back, report anonymously |
 | `/agency` | Agencies | Send job orders, print the QR poster, see fees |
 | `/slbfe` | SLBFE officers, signed in | Approve or reject jobs, issue or suspend licences, record visa and departure, settle disputes, read reports and the activity log |
-| `/sign-in` | Officers and agencies | Sign in with the wallet. Without `SLBFE_PKH` on the server: one click as a sample officer or agency |
+| `/sign-in` | Workers, officers and agencies | One page for everybody. The menu shows only the page that belongs to the person. Without `SLBFE_PKH` on the server: one click as a sample officer or agency |
 | `/record` | Everyone | What SLBFE decided, each line with its proof on Cardano |
 | `/privacy` | Everyone | What is stored and what is not |
 

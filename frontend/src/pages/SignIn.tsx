@@ -1,23 +1,32 @@
-import { Building2, Fingerprint, KeyRound, Landmark, ShieldCheck, WalletCards, type LucideIcon } from "lucide-react";
+import { Building2, Fingerprint, HardHat, IdCard, KeyRound, Landmark, ShieldCheck, WalletCards, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { Alert, ErrorState, Loading, Rosette } from "../components/ui";
 import { WalletList } from "../components/WalletPicker";
 import { ApiError } from "../lib/api";
-import { deskOf, useSession, useSignIn, type Session } from "../lib/session";
+import { useLang } from "../lib/i18n";
+import { deskOf, useOwnPage, useSession, usedByWorker, useSignIn, type Session } from "../lib/session";
 
-const DESK = { slbfe: "SLBFE officer desk", agency: "Agency desk" };
-const FACTS: [LucideIcon, string, string][] = [
-  [KeyRound, "No password", "There is no password to guess, steal or share."],
-  [WalletCards, "Free", "You sign a short message. No money moves and nothing is sent to the network."],
-  [Fingerprint, "Every sign-in is written down", "The activity log shows which wallet signed in, and when."],
-];
+const FACTS = {
+  worker: [
+    [KeyRound, "sign.password"],
+    [WalletCards, "sign.free"],
+    [IdCard, "sign.noname"],
+  ],
+  staff: [
+    [KeyRound, "sign.password"],
+    [WalletCards, "sign.free"],
+    [Fingerprint, "sign.log"],
+  ],
+} as const satisfies Record<string, readonly (readonly [LucideIcon, string])[]>;
 
-/** `to` is the desk the person was on their way to. */
-export function SignInForm({ to }: { to?: Session["role"] }) {
+/** One door for everybody. `to` is the page the person was on their way to. */
+export function SignInForm({ to }: { to?: Session["role"] | "worker" }) {
+  const { t } = useLang();
   const { withWallet, asSample } = useSignIn();
   const { demo } = useSession();
   const go = useNavigate();
+  const [who, setWho] = useState<"worker" | "staff">(!to || to === "worker" ? "worker" : "staff");
   const [error, setError] = useState<string | null>(null);
   // Without a desk in mind, the wallet decides which one opens.
   const opened = (s: Session) => {
@@ -25,24 +34,27 @@ export function SignInForm({ to }: { to?: Session["role"] }) {
   };
   const sample = async (role: Session["role"]) => {
     setError(null);
-    await asSample(role).then(opened, (e) => setError(e instanceof ApiError && e.status ? e.message : "Can't reach the server. Try again."));
+    await asSample(role).then(opened, (e) => setError(e instanceof ApiError && e.status ? e.message : t("error.offline")));
   };
+  const choices = [
+    ["worker", HardHat, "sign.worker"],
+    ["staff", Landmark, "sign.staff"],
+  ] as const;
   return (
     <div className="wrap py-6 sm:py-12">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-xl border border-line bg-white md:grid-cols-[1fr_1.05fr]">
         <section className="relative overflow-hidden bg-pine p-6 text-white sm:p-9">
           <Rosette size={520} className="-bottom-56 -left-44 text-[#7fb39b]/20" />
           <div className="relative">
-            <ShieldCheck aria-hidden size={40} strokeWidth={1.6} className="draw text-ochre" />
-            <h1 className="mt-4 text-[1.9rem] leading-[1.08] font-extrabold tracking-tight sm:text-[2.4rem]">{to ? `Sign in to the ${DESK[to]}` : "Sign in"}</h1>
-            <p className="mt-3 text-mist">For SLBFE officers and licensed agencies.</p>
+            <ShieldCheck aria-hidden size={40} strokeWidth={1.6} className="draw text-ochre max-sm:hidden" />
+            <h1 className="text-[1.9rem] leading-[1.08] font-extrabold tracking-tight sm:mt-4 sm:text-[2.4rem]">{t(to ? `sign.title.${to}` : "sign.title")}</h1>
             <ul className="mt-7 space-y-5 max-sm:hidden">
-              {FACTS.map(([Icon, title, text]) => (
-                <li key={title} className="flex gap-3.5">
+              {FACTS[who].map(([Icon, key]) => (
+                <li key={key} className="flex gap-3.5">
                   <Icon aria-hidden size={22} strokeWidth={1.8} className="mt-0.5 shrink-0 text-ochre" />
                   <span>
-                    <span className="block font-bold">{title}</span>
-                    <span className="text-[15px] text-mist">{text}</span>
+                    <span className="block font-bold">{t(key)}</span>
+                    <span className="text-[15px] text-mist">{t(`${key}.text`)}</span>
                   </span>
                 </li>
               ))}
@@ -50,10 +62,35 @@ export function SignInForm({ to }: { to?: Session["role"] }) {
           </div>
         </section>
         <section className="p-6 sm:p-9">
-          <h2 className="text-xl font-bold tracking-tight">Choose your wallet</h2>
-          <p className="mt-1 mb-5 text-muted">JobSafe opens the desk that belongs to it.</p>
-          <WalletList busyText="Sign the message in your wallet…" then={async (w) => opened(await withWallet(w))} />
-          {demo && (
+          <h2 id="who" className="mb-3 text-xl font-bold tracking-tight">
+            {t("sign.who")}
+          </h2>
+          <div role="group" aria-labelledby="who" className="grid grid-cols-2 gap-2.5">
+            {choices.map(([x, Icon, key]) => (
+              <button
+                key={x}
+                aria-pressed={who === x}
+                onClick={() => setWho(x)}
+                className={`flex min-h-22 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 px-2 py-3 text-center leading-tight font-semibold transition-colors ${who === x ? "border-pine bg-leaf-soft" : "border-line text-muted hover:border-edge"}`}
+              >
+                <Icon aria-hidden size={24} strokeWidth={1.8} className={who === x ? "text-pine" : ""} />
+                {t(key)}
+              </button>
+            ))}
+          </div>
+          <p className="mt-5 mb-4 text-muted">{t(`sign.${who}.text`)}</p>
+          {who === "worker" ? (
+            <WalletList
+              key="worker"
+              then={() => {
+                usedByWorker();
+                if (to !== "worker") go("/worker");
+              }}
+            />
+          ) : (
+            <WalletList key="staff" busyText={t("sign.signing")} then={async (w) => opened(await withWallet(w))} />
+          )}
+          {demo && who === "staff" && (
             <div className="mt-6 border-t border-line pt-5">
               <p className="mb-3 text-[15px] text-muted">This server runs on sample data. You can look around without a wallet.</p>
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -74,9 +111,9 @@ export function SignInForm({ to }: { to?: Session["role"] }) {
             </div>
           )}
           <p className="mt-7 border-t border-line pt-5 text-[15px] text-muted">
-            Looking for a job? You don't need to sign in.{" "}
+            {t("sign.only_check")}{" "}
             <Link to="/" className="link">
-              Check a job
+              {t("nav.check")}
             </Link>
           </p>
         </section>
@@ -113,7 +150,9 @@ export function Desk({ role, children }: { role: Session["role"]; children: (s: 
 }
 
 export default function SignIn() {
-  const { session, isPending } = useSession();
-  if (isPending) return <Loading text="Loading…" />;
-  return session ? <Navigate to={deskOf(session)} replace /> : <SignInForm />;
+  const { isPending } = useSession();
+  const own = useOwnPage();
+  if (isPending) return <Loading text="…" />;
+  // A connected wallet is enough for a worker, but this may be an officer who still wants to sign in.
+  return own && own[0] !== "/worker" ? <Navigate to={own[0]} replace /> : <SignInForm />;
 }
