@@ -28,7 +28,7 @@ Built on **Cardano** and **Midnight**, with an **AI bot** that checks job ads in
 | People can't tell real jobs from fake ones | **Check.** SLBFE signs each licence and job. A QR code or job number shows "approved" or a warning, and the person can type the fee they were asked for to see if it is too high | Cardano tokens held in a registry contract |
 | People forward ads instead of checking them | **Telegram bot.** Send the ad or a screenshot and get a clear answer in your language: approved, be careful, or high risk | AI reads the ad; fixed rules and the registry decide |
 | Fees are paid first and lost | **Pay safely.** The fee is locked: 30% to the agency at visa, the rest at departure. If the worker hasn't left by the deadline, they take back what is still locked | Cardano escrow contract |
-| Workers fear revenge if they complain | **Report safely.** Only someone who really paid can report, once per agency, and nobody can see who it was | Zero-knowledge proof on Midnight |
+| Workers fear revenge if they complain | **Report safely.** Only someone who really paid can report, one report per payment, and nobody can see who it was | Zero-knowledge proof on Midnight |
 | Government work must be answerable | **Sign in and activity log.** Officers and agencies sign in with their wallet, no password, and see only their own desk. SLBFE approves a job or rejects it with a reason. Every decision is written down with who and when, and everybody can see SLBFE's decisions on a **public record** page | Signed message checked by the backend; each log line carries the hash of the line before it |
 
 ### What each person sees

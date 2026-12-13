@@ -61,6 +61,6 @@ No agency and no part of SLBFE has agreed to anything yet. Survey and agency ans
 
 **Won't agencies refuse to wait for their money?** Some will. The honest ones gain customers, and they get 30% as soon as the visa is issued.
 
-**What stops false reports?** Only someone who really paid that agency can report, and only once.
+**What stops false reports?** Only someone who really paid that agency can report, and each payment can send only one report.
 
 **Can a worker cheat an agency?** A refund is possible only after the deadline, and only for what is still locked. The worker can't record or undo a visa.
