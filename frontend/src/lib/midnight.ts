@@ -6,6 +6,7 @@
 // The worker's secret and the payment it belongs to are private inputs of the proof, and so is SLBFE's admin key.
 //
 // Lace also tells us which Midnight servers to use, so the app needs no Blockfrost key of its own (DECISIONS.md D6.1).
+import "./buffer"; // must stay first
 import { ContractState } from "@midnight-ntwrk/compact-runtime";
 import type { ConnectedAPI, InitialAPI } from "@midnightntwrk/dapp-connector-api";
 import { deployContract, findDeployedContract } from "@midnightntwrk/midnight-js-contracts";
