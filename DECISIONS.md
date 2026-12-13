@@ -76,3 +76,17 @@ Main decisions for JobSafe, newest at the bottom of each phase. Each entry: what
 | F1 | **Koios replaces Blockfrost** as the Cardano Preprod data provider (`CHAIN_PROVIDER=koios`, default; Mesh `KoiosProvider`; optional `KOIOS_API_TOKEN`). Blockfrost stays selectable for existing accounts. | Found during setup (11 Dec): Blockfrost no longer accepts new accounts and its Preprod API ends 30 Dec 2026. Koios is free, needs no sign-up, and passed a live check on Preprod (protocol params, latest block, address UTxOs). | Maestro or another provider that needs a sign-up. |
 | F2 | `schema.sql` **grants table access to `service_role` only**. The Supabase project was created with "Grant API access to new tables" **off** and "RLS on new tables" **on**. | New Supabase projects don't expose tables to the Data API automatically; only the backend's server key needs access. | Auto-grant to anon/authenticated. |
 
+## Phase 4 — AI bot (Sun 13 Dec 2026)
+
+| # | Decision | Why | Alternative not taken |
+|---|---|---|---|
+| D4.1 | **The AI only extracts; the backend decides.** The ad is treated as untrusted text, and output is limited to a fixed schema. | An ad can't talk its way to ✅: a verdict needs an active licence and job in the registry. | Let the model judge the ad. |
+| D4.2 | AI provider = **Claude** (`claude-opus-5-5`, low effort, structured output, official Python SDK), chosen with `AI_PROVIDER=anthropic`. `AI_MODEL` overrides the model. | Reads Sinhala, Tamil and pictures in one call; the schema guarantees valid JSON. | A separate OCR step plus a text model. |
+| D4.3 | `AI_PROVIDER=mock` is a real **offline rule reader**, not the plan's two canned answers. `real.json` / `fake.json` removed. | The plan's mock answered ✅ to any ad without the word "urgent". A judge could paste a scam and see "verified". | Canned answers. |
+| D4.4 | **Failures never give a verdict.** Backend down, AI down on a picture, or an unreadable file → "don't pay yet". A picture is never judged by its caption. | A wrong ✅ costs a worker their savings. | Best guess. |
+| D4.5 | `/api/bot/check` and `/api/verify/job` also return **`reason_codes`**. The bot translates codes; a test fails if a code has no si/ta text. | English sentences can't be matched reliably; the web app needs the same codes in Phase 5. | Translate in the backend. |
+| D4.6 | HIGH_RISK replies also list the ad's **red flags** (the plan returned only "licence not active"). Verdicts are unchanged. | People learn what to look for. | Plan's single reason. |
+| D4.7 | **`pnpm demo:backend`**: in-memory registry from `seed-data.json`, chain off, no keys. | The bot, eval and web app can be tried on a fresh clone. | Require Supabase and a funded wallet to try anything. |
+| D4.8 | Python **3.12 with uv** (locked). Telegram by **long polling**. Small FastAPI service (`POST /check`) for demos without Telegram, local only. | No public URL or Python setup needed. | Webhook; pip + venv. |
+| D4.9 | Hotline **1989** confirmed as SLBFE's (checked 13 Dec 2026). | The plan asked to verify it. | — |
+| D4.10 | Known limit: ✅ proves the **job**, not the **sender**; a scammer can copy a real licence number. The ✅ reply therefore says to pay only through the escrow link. | Escrow pays the licensed agency's own key, so a copied number earns a scammer nothing. | Match agency names (fails on translated names). |

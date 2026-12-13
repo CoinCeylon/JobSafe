@@ -25,7 +25,8 @@ docs                 Architecture, adoption brief, demo script
 5. `pnpm dev:backend`: API on `localhost:4000` ([endpoints](backend/README.md)).
 6. `pnpm seed`: demo licences, jobs and escrows on Preprod (needs the test wallet in `.env`; chain data via Koios, no key).
 7. `docker compose up -d proof-server`: Midnight proof server on `localhost:6300`.
-8. `pnpm --filter @jobsafe/midnight test`: Midnight complaints contract tests ([details](contracts/midnight/README.md)).
+8. `pnpm demo:backend` + `pnpm dev:bot`: the AI bot with sample data and no chain ([details](ai-bot/README.md)). Needs [uv](https://docs.astral.sh/uv/).
+9. `pnpm --filter @jobsafe/midnight test`: Midnight complaints contract tests ([details](contracts/midnight/README.md)).
 
 Networks: Cardano **Preprod** and Midnight **Preprod** only.
 

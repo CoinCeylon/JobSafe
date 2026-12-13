@@ -6,14 +6,14 @@ import type { Deps } from "../deps.js";
 import type { AgencyRow, JobOrderRow } from "../db/types.js";
 import { notFound } from "../http.js";
 import { recordState, type RecordState } from "../services/status.js";
-import { verdict, type JobAd } from "../verdict.js";
+import { reasonText, verdict, type JobAd, type ReasonCode } from "../verdict.js";
 
-const STATE_REASON: Record<string, string> = {
-  Tampered: "Details do not match what SLBFE signed",
-  Expired: "SLBFE approval has expired",
-  Suspended: "Agency licence is suspended",
-  Revoked: "Agency licence is revoked",
-  NotApproved: "Not found in the SLBFE registry",
+const STATE_REASON: Record<string, ReasonCode> = {
+  Tampered: "record_tampered",
+  Expired: "approval_expired",
+  Suspended: "licence_suspended",
+  Revoked: "licence_revoked",
+  NotApproved: "not_in_registry",
 };
 
 const links = (s: RecordState) =>
@@ -43,11 +43,11 @@ export async function evaluate(deps: Deps, ad: JobAd) {
     job && jobS ? { id: job.id, status: jobS.status, country: job.country, salary: job.salary, fee_cap: job.fee_cap } : null,
   );
   for (const s of [lic, jobS]) {
-    if (s && STATE_REASON[s.status] && !result.reasons.includes(STATE_REASON[s.status]!)) {
-      result.reasons.push(STATE_REASON[s.status]!);
-    }
+    const code = s && STATE_REASON[s.status];
+    if (code) result.codes.push(code);
   }
-  return { ...result, agency, job, lic, jobS };
+  const codes = [...new Set(result.codes)];
+  return { verdict: result.verdict, reason_codes: codes, reasons: codes.map(reasonText), agency, job, lic, jobS };
 }
 
 export function verifyRoutes(deps: Deps) {
@@ -60,6 +60,7 @@ export function verifyRoutes(deps: Deps) {
     res.json({
       verdict: e.verdict,
       reasons: e.reasons,
+      reason_codes: e.reason_codes,
       job: {
         id: job.id,
         employer: job.employer,

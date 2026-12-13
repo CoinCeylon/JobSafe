@@ -154,6 +154,16 @@ describe("public verify + bot", () => {
     if (ad.expected_verdict === "VERIFIED") expect(r.json.verify_url).toBe(`http://localhost:5173/verify/${job1.id}`);
   });
 
+  it("bot check returns translatable codes and keeps the red flags on a fake ad", async () => {
+    const ad = ads.find((a: { id: string }) => a.id === "en-07");
+    const r = (await call("POST", "/api/bot/check", ad.expected)).json;
+    expect(r.reason_codes[0]).toBe("licence_not_active");
+    expect(r.reason_codes).toEqual(expect.arrayContaining(ad.expected.red_flags));
+    expect(r.reasons).toHaveLength(r.reason_codes.length);
+    const suspended = ads.find((a: { id: string }) => a.id === "en-06");
+    expect((await call("POST", "/api/bot/check", suspended.expected)).json.reason_codes).toContain("licence_suspended");
+  });
+
   it("tampered off-chain details are caught", async () => {
     const original = (await repo.get("job_orders", job1.id))!;
     await repo.update("job_orders", job1.id, { details_json: { ...original.details_json, salary: 9999 } });

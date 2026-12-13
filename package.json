@@ -8,6 +8,11 @@
     "contracts:check": "cd contracts/aiken && aiken check",
     "contracts:build": "cd contracts/aiken && aiken build",
     "dev:backend": "pnpm --filter @jobsafe/backend dev",
+    "demo:backend": "pnpm --filter @jobsafe/backend demo",
+    "dev:bot": "uv run --directory ai-bot --env-file ../.env python -m app.bot",
+    "dev:ai": "uv run --directory ai-bot --env-file ../.env uvicorn app.api:app --port 8000",
+    "test:bot": "uv run --directory ai-bot pytest -q",
+    "eval:bot": "uv run --directory ai-bot python eval.py",
     "test:backend": "pnpm --filter @jobsafe/backend test",
     "seed": "pnpm --filter @jobsafe/scripts seed",
     "pkh": "node scripts/pkh.mjs"

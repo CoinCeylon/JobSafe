@@ -3,7 +3,6 @@
 | File | What |
 |---|---|
 | `ads.json` | 23 **synthetic** job ads (10 English, 7 Sinhala, 6 Tamil), each with `expected` extracted fields and `expected_verdict` (6 VERIFIED, 8 CAUTION, 9 HIGH_RISK). Used by the Phase 4 eval → `docs/ai-eval.md`. |
-| `real.json` / `fake.json` | Extraction results used by `AI_PROVIDER=mock` (copies of `en-01` and `en-07`). |
 | `raw/` | Drop **real** ad screenshots and text here (see below). |
 
 The verdicts follow the rule in `JobSafe-Plan.md` Phase 4, checked against the demo registry in `scripts/seed-data.json`:
