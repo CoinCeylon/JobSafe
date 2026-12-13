@@ -1,6 +1,6 @@
 # JobSafe backend (Node + Express + Mesh SDK 2)
 
-Reads the chain, **builds unsigned transactions**, and stores off-chain details. It never signs: every signature happens in a browser wallet (or in the seed script with the test wallet).
+Reads the chain, **builds unsigned transactions**, checks sign-ins, keeps the activity log, and stores off-chain details. It never signs: every signature happens in a browser wallet (or in the seed script with the test wallet).
 
 ## Run
 
@@ -35,7 +35,7 @@ pnpm test:backend
 
 73 tests, fully offline. The real Aiken scripts from `contracts/aiken/plutus.json` are evaluated locally by Mesh (Scalus), using throwaway in-memory wallets:
 - `chain.test.ts`: every transaction builder, plus script rejections (departure before visa, wrong SLBFE key).
-- `api.test.ts`: the full HTTP flow on a simulated chain: licences → suspend → job approval → verify → bot → fund → visa → departure → refund → tamper detection → complaints → offline fallback.
+- `api.test.ts`: sign-in and who may do what (also forged sessions and a made-up address), then the full HTTP flow on a simulated chain: licences → suspend → job approval → verify → bot → fund → visa → departure → refund → tamper detection → complaints → activity log → offline fallback.
 - `verdict.test.ts`: all 23 AI fixtures get their expected verdict; details-hash stability.
 
 ## Endpoints

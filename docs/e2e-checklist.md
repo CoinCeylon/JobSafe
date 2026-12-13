@@ -1,6 +1,6 @@
 # Demo check (plan, Phase 6)
 
-**Done when all 10 steps pass twice in a row.**
+**Done when all 11 steps pass twice in a row.**
 
 Automatic part, against real Preprod. It needs the test wallet in `.env`, a running backend, and `pnpm dev:ai` for step 2:
 
@@ -35,5 +35,7 @@ Also by hand: Lace on the wrong network (clear message), and a cancelled signatu
 | 14 Dec 2026 | Step 8 with the real Lace on Preprod | Pass |
 | 14 Dec 2026 | `pnpm e2e` with sign-in and activity log, on Preprod | 20 of 20 |
 | 14 Dec 2026 | Sign in, pay, record visa and departure by clicking through the new pages on Preprod, with a stand-in for Lace | Pass |
+| 14 Dec 2026 | `pnpm e2e` on the running app in Docker, with Supabase | 18 of 18. The 2 ad checks were skipped (AI service off) |
+| 14 Dec 2026 | Menu and pages: nobody signed in, worker, agency, officer, and an officer whose session ended | Pass, with sample data |
 | | Sign in with the real Lace | Not done yet |
 | | Steps 5 and 9 on Preprod with Lace | Not done yet |

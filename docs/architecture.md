@@ -6,12 +6,12 @@ How JobSafe works inside. Every choice and its reason is in [DECISIONS.md](../DE
 
 | Part | Built with | Job |
 |---|---|---|
-| `frontend` | React, Vite, Tailwind | Pages for job seekers (3 languages), agencies and SLBFE. Asks the wallet to sign |
+| `frontend` | React, Vite, Tailwind | Pages for job seekers and workers (3 languages), agencies and SLBFE. The menu shows only the page that belongs to the person. Asks the wallet to sign |
 | `backend` | Node, TypeScript, Mesh | Prepares unsigned transactions, reads the chain, decides the verdict, checks sign-ins, keeps the activity log. Holds no wallet keys |
 | `ai-bot` | Python, FastAPI | Telegram bot. The AI turns an ad into fields; the backend decides |
 | `contracts/aiken` | Aiken, Plutus V3 | Licence and job tokens, registry, fee escrow |
 | `contracts/midnight` | Compact | Anonymous reports |
-| Supabase | Postgres | A copy of chain data for speed, plus report texts. For records on-chain, the chain wins |
+| Supabase | Postgres | A copy of chain data for speed, plus report texts and the activity log. For records on-chain, the chain wins |
 
 ## 1. Approving a job
 
@@ -79,7 +79,7 @@ sequenceDiagram
 | 🟡 CAREFUL | The agency is real, but this job isn't approved, a detail differs (country, salary, fee), or the ad has a warning sign |
 | ✅ VERIFIED | Licence and job are active, the details match, and there are no warning signs |
 
-The website and the bot use the same rule (`backend/src/verdict.ts`). If the registry or the AI can't be reached, the bot says "don't pay anything yet".
+The bot sends these marks. The website uses the same three answers in words, with its own icons and colours. Both use the same rule (`backend/src/verdict.ts`). If the registry or the AI can't be reached, the bot says "don't pay anything yet".
 
 ## 4. Reporting without a name
 
@@ -103,6 +103,8 @@ sequenceDiagram
 - Lace makes the proof and pays the Midnight fee. It also gives the app its connection to Midnight.
 
 ## 5. Signing in, and who may do what
+
+Checking a job needs no account. A **worker** is in as soon as their wallet is connected: the app then lists the payments made with that wallet. **Officers and agencies** also sign a message, because their desks show other people's data:
 
 ```mermaid
 sequenceDiagram
@@ -143,6 +145,9 @@ sequenceDiagram
 | Few payments to an agency | If only one worker paid, a report can only be from them | Allow reports only after enough payments |
 | Report text | A worker could write something that identifies them. The form warns about it | Check the text before saving |
 | The server can't look up Midnight | It can't check a report's transaction id itself. SLBFE compares the counts with Midnight's own counter. The verdict never uses this count | Own Midnight indexer |
+| Payments can be looked up by wallet key | Whoever knows a worker's wallet key can list its payments, without a name. The same facts are public on Cardano | Ask workers for the same signature as staff |
+| No limit on requests | Somebody could flood a public server | A limit in front of the app |
+| A session ends only after 8 hours, or when the server secret changes | One officer can't be signed out from outside. Signing on-chain still needs the wallet | Sessions in the database |
 | Secret kept in one browser | A worker who changes phone can't report | Backup by the worker |
 | A copied licence number | A scammer can copy real numbers into a fake ad | The "Approved" answer says to pay only through JobSafe |
 | Log kept in our database | Somebody with full database access could rewrite the whole log, with new hashes | Put the last hash on Cardano every day |
@@ -152,4 +157,5 @@ sequenceDiagram
 
 - No names, NIC or passport numbers go on any chain.
 - Phone numbers found in ads are not saved.
+- The people who use the site can read this in three languages on `/privacy`.
 - Sri Lanka's Personal Data Protection Act applies from 1 January 2027 ([Daily FT](https://www.ft.lk/front-page/Data-protection-compliance-regime-takes-effect-on-1-Jan-2027/44-795776)). A real pilot needs a data protection review first.

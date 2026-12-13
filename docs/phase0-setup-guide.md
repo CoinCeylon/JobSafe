@@ -26,7 +26,7 @@ Copy-Item .env.example .env
    - Paste your `addr_test1…` address → **Request funds**.
    - The faucet allows about one request per address per day. Ask early.
 6. Wait 1–2 minutes until test ADA shows in Lace.
-7. **Collateral** (needed to sign any smart-contract transaction): **Settings → Account management → your Cardano account → Collateral → Set collateral** (once for each wallet), then confirm. Lace reserves 5 tADA for it. If you can't find it, Lace will also prompt you the first time a dApp asks for collateral.
+7. **Collateral** (optional since Phase 7: the app uses a normal coin when none is set): **Settings → Account management → your Cardano account → Collateral → Set collateral** (once for each wallet), then confirm. Lace reserves 5 tADA for it. If you can't find it, Lace will also prompt you the first time a dApp asks for collateral.
 
 ### 2b. One member: the shared "SLBFE" test wallet
 
@@ -69,7 +69,9 @@ You should get JSON with a `block_height`. If we ever hit rate limits, get a fre
    - **Project URL** → `.env` `SUPABASE_URL=...`
    - **service_role** key → `.env` `SUPABASE_SERVICE_ROLE_KEY=...`. Only the backend uses it. Never put it in the frontend, chat or git.
 3. Create the tables: **SQL Editor → New query** → paste all of `backend/src/db/schema.sql` → **Run**.
-4. Without Supabase the backend still runs on an in-memory store, but its data is lost on restart.
+   Made the tables before 14 Dec 2026? Then also run `backend/src/db/002-sign-in-and-activity.sql` once, for job rejections and the activity log.
+4. Optional: `SESSION_SECRET=` in `.env`, any random text of 32 characters or more. People then stay signed in when the backend restarts.
+5. Without Supabase the backend still runs on an in-memory store, but its data is lost on restart.
 
 ### 3c. Telegram bot
 
