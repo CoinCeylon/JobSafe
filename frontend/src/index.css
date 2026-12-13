@@ -66,7 +66,8 @@
 /* Tamil and Sinhala words are long: smaller headings, and never wider than a 360 px phone. */
 :is(h1, h2):is(:lang(si), :lang(ta)) {
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  text-wrap: wrap;
 }
 @media (width < 40rem) {
   h1:is(:lang(si), :lang(ta)) {
