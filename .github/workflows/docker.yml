@@ -1,0 +1,20 @@
+name: Docker
+
+on:
+  push:
+    branches: ["main"]
+    paths: &paths ["Dockerfile", "docker-compose.yml", ".dockerignore", "frontend/**", "backend/**", "ai-bot/**", "pnpm-lock.yaml", ".github/workflows/docker.yml"]
+  pull_request:
+    paths: *paths
+
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # A fresh clone without .env must give a working app with sample data.
+      - run: docker compose up -d --build --wait backend frontend ai-bot
+      - run: curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://localhost:5173/api/verify/job/JOB-2026-001 | grep '"verdict":"VERIFIED"'
+      - run: curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://localhost:8000/docs > /dev/null
+      - if: failure()
+        run: docker compose logs

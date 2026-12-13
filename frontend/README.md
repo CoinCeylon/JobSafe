@@ -35,6 +35,7 @@ Then, on `/slbfe`, tab **Anonymous reports**:
 1. **Check my Midnight wallet**, then **Deploy contract** (once). Put the line it shows in `.env` and restart the backend.
 2. Keep a copy of the admin key in a password manager. It stays in this browser and is needed for step 3.
 3. **Switch on** for each payment. The worker can then report from `/worker`, in the browser they paid with.
+4. **Compare with Midnight** checks the report counts on JobSafe against the contract's own counter.
 
 ## Tests and build
 
