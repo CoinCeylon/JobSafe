@@ -24,17 +24,17 @@ To sign anything you need the [Lace](https://www.lace.io) browser wallet on **Pr
 
 ## Anonymous reports
 
-They need three things: a deployed Midnight contract (`MIDNIGHT_CONTRACT_ADDRESS`), Lace with Midnight on, and the proving files on this computer:
+They need Lace with a Midnight account that has some tDUST, and the proving files on this computer:
 
 ```powershell
 pnpm --filter @jobsafe/midnight compact
 ```
 
-SLBFE then switches reports on for new payments:
+Then, on `/slbfe`, tab **Anonymous reports**:
 
-```powershell
-pnpm midnight register-pending
-```
+1. **Check my Midnight wallet**, then **Deploy contract** (once). Put the line it shows in `.env` and restart the backend.
+2. Keep a copy of the admin key in a password manager. It stays in this browser and is needed for step 3.
+3. **Switch on** for each payment. The worker can then report from `/worker`, in the browser they paid with.
 
 ## Tests and build
 

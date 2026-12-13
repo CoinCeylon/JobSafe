@@ -1,18 +1,21 @@
-// Files one anonymous complaint on Midnight from the worker's own browser.
-// Loaded only when the worker presses "Send": it pulls in several MB of WebAssembly.
+// Everything the web app does on Midnight, through the person's own Lace wallet:
+// the worker files one anonymous complaint; SLBFE deploys the contract and registers payments.
+// Loaded only when one of those buttons is pressed: it pulls in several MB of WebAssembly.
 //
-// What leaves this device: the ZK proof, the agency id and a one-time code that blocks a second report.
-// The worker's secret and the payment it belongs to are private inputs of the proof.
+// What leaves the worker's device: the ZK proof, the agency id and a one-time code that blocks a second report.
+// The worker's secret and the payment it belongs to are private inputs of the proof, and so is SLBFE's admin key.
+//
+// Lace also tells us which Midnight servers to use, so the app needs no Blockfrost key of its own (DECISIONS.md D6.1).
 import type { ConnectedAPI, InitialAPI } from "@midnightntwrk/dapp-connector-api";
-import { findDeployedContract } from "@midnightntwrk/midnight-js-contracts";
+import { deployContract, findDeployedContract } from "@midnightntwrk/midnight-js-contracts";
 import { dappConnectorNetwork, dappConnectorProofProvider, dappConnectorWalletProviders } from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
 import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
 import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
 import { CostModel } from "@midnightntwrk/midnight-js-protocol/v9";
 import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
-import { Contract } from "../../../contracts/midnight/src/managed/complaints/contract/index.js";
+import { Contract, pureCircuits } from "../../../contracts/midnight/src/managed/complaints/contract/index.js";
 import { witnesses, type ComplaintsPrivateState } from "../../../contracts/midnight/src/witnesses";
-import { agencyIdOf, escrowIdOf, secretFor } from "./secrets";
+import { agencyIdOf, escrowIdOf, fromHex, secretFor } from "./secrets";
 
 const NETWORK = "preprod";
 const ZK_FILES = `${location.origin}/zk/complaints`; // served by vite.config.ts
@@ -22,9 +25,9 @@ const compiled = CompiledContract.make<Contract<ComplaintsPrivateState>>("JobSaf
   CompiledContract.withCompiledFileAssets(ZK_FILES),
 );
 
-/** `code` is an i18n key: report.<code>. */
+/** `code` is an i18n key: report.<code>. "not_admin" only happens on the SLBFE desk, which is in English. */
 export class ReportError extends Error {
-  constructor(public code: "need_wallet" | "no_secret" | "already" | "not_enabled") {
+  constructor(public code: "need_wallet" | "no_dust" | "no_secret" | "already" | "not_enabled" | "not_admin") {
     super(code);
   }
 }
@@ -62,15 +65,16 @@ function oneCallStore(initial: ComplaintsPrivateState) {
   };
 }
 
-export async function fileComplaint(o: { contractAddress: string; escrowId: string; licenceNo: string }): Promise<string> {
-  const workerSecret = secretFor(o.escrowId);
-  if (!workerSecret) throw new ReportError("no_secret");
-  const privateState: ComplaintsPrivateState = { workerSecret, escrowId: await escrowIdOf(o.escrowId) };
-
+async function openProviders(privateState: ComplaintsPrivateState) {
   const wallet = await connectWallet();
+  // Every Midnight transaction costs a little tDUST. Without any, the wallet only fails later with an unclear message.
+  const dust = await wallet.getDustBalance().catch(() => null);
+  if (dust?.balance === 0n) throw new ReportError("no_dust");
   const network = await dappConnectorNetwork(wallet);
-  const zkConfigProvider = new FetchZkConfigProvider<"register" | "addAgency" | "fileComplaint">(ZK_FILES);
-  const providers = {
+  const zkConfigProvider = new FetchZkConfigProvider<"register" | "addAgency" | "fileComplaint">(ZK_FILES, {
+    fetchFunc: (url, init) => fetch(url, init), // the library's own default calls fetch as a method, which browsers refuse
+  });
+  return {
     privateStateProvider: oneCallStore(privateState),
     publicDataProvider: indexerPublicDataProvider(network.indexer.queryURL, network.indexer.subscriptionURL),
     zkConfigProvider,
@@ -78,21 +82,61 @@ export async function fileComplaint(o: { contractAddress: string; escrowId: stri
     ...(await dappConnectorWalletProviders(wallet)),
     config: { networkId: network.networkId, ttlSeconds: 3600 },
   };
+}
 
+type Calls = Record<"register" | "fileComplaint", (...args: Uint8Array[]) => Promise<{ public: { txId: string } }>>;
+
+async function call(contractAddress: string, privateState: ComplaintsPrivateState, send: (c: Calls) => Promise<{ public: { txId: string } }>) {
+  const providers = await openProviders(privateState);
   try {
     const contract = await findDeployedContract(providers as never, {
       compiledContract: compiled,
-      contractAddress: o.contractAddress,
-      privateStateId: "worker",
+      contractAddress,
+      privateStateId: "jobsafe",
       initialPrivateState: privateState,
     } as never);
-    const tx = await (contract as unknown as { callTx: { fileComplaint(id: Uint8Array): Promise<{ public: { txId: string } }> } }).callTx.fileComplaint(await agencyIdOf(o.licenceNo));
-    return tx.public.txId;
+    return (await send((contract as unknown as { callTx: Calls }).callTx)).public.txId;
   } catch (e) {
     // The contract's own messages, see complaints.compact.
     const text = String(e) + String((e as Error)?.cause ?? "");
     if (text.includes("already complained")) throw new ReportError("already");
     if (text.includes("not a participant")) throw new ReportError("not_enabled");
+    if (text.includes("not admin")) throw new ReportError("not_admin");
     throw e;
   }
+}
+
+/** Worker: one anonymous complaint. Returns the Midnight transaction id. */
+export async function fileComplaint(o: { contractAddress: string; escrowId: string; licenceNo: string }): Promise<string> {
+  const workerSecret = secretFor(o.escrowId);
+  if (!workerSecret) throw new ReportError("no_secret");
+  const agencyId = await agencyIdOf(o.licenceNo);
+  return call(o.contractAddress, { workerSecret, escrowId: await escrowIdOf(o.escrowId) }, (c) => c.fileComplaint(agencyId));
+}
+
+/** SLBFE: switch on anonymous reports for one payment. */
+export async function registerPayment(o: { contractAddress: string; adminKey: string; commitment: string; licenceNo: string }): Promise<string> {
+  const agencyId = await agencyIdOf(o.licenceNo);
+  return call(o.contractAddress, { adminSecret: fromHex(o.adminKey) }, (c) => c.register(fromHex(o.commitment), agencyId));
+}
+
+/**
+ * SLBFE: put the contract on Midnight. Returns its address.
+ * Only a hash of the admin key is public. The library also makes a key that could change the contract's rules later;
+ * we let it go on purpose, so nobody can change them, not even SLBFE.
+ */
+export async function deployComplaints(adminKey: string): Promise<string> {
+  const privateState: ComplaintsPrivateState = { adminSecret: fromHex(adminKey) };
+  const deployed = await deployContract(
+    (await openProviders(privateState)) as never,
+    { compiledContract: compiled, args: [pureCircuits.adminKeyOf(privateState.adminSecret!)], privateStateId: "jobsafe", initialPrivateState: privateState } as never,
+  );
+  return (deployed as unknown as { deployTxData: { public: { contractAddress: string } } }).deployTxData.public.contractAddress;
+}
+
+/** Is this wallet ready to pay Midnight fees? */
+export async function checkWallet() {
+  const wallet = await connectWallet();
+  const [dust, { unshieldedAddress }] = await Promise.all([wallet.getDustBalance(), wallet.getUnshieldedAddress()]);
+  return { dust: dust.balance, address: unshieldedAddress };
 }

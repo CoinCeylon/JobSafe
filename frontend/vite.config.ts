@@ -28,9 +28,9 @@ function zkFiles(): Plugin {
       });
     },
     closeBundle() {
-      // Workers only ever prove fileComplaint; the SLBFE circuits' big proving keys stay out of the website.
+      // The web app proves fileComplaint (worker) and register (SLBFE), never addAgency.
       for (const d of ["keys", "zkir", "compiler"])
-        if (existsSync(join(zkDir, d))) cpSync(join(zkDir, d), join(outDir, "zk/complaints", d), { recursive: true, filter: (f) => !/(register|addAgency)\.prover$/.test(f) });
+        if (existsSync(join(zkDir, d))) cpSync(join(zkDir, d), join(outDir, "zk/complaints", d), { recursive: true, filter: (f) => !/addAgency\.prover$/.test(f) });
     },
   };
 }

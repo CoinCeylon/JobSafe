@@ -43,7 +43,7 @@ export default function ReportForm({ escrow, licenceNo }: { escrow: Escrow; lice
       void queries.invalidateQueries({ queryKey: ["verify"] });
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      const known = code && ["need_wallet", "no_secret", "already", "not_enabled"].includes(code);
+      const known = code && ["need_wallet", "no_dust", "no_secret", "already", "not_enabled"].includes(code);
       setState(known ? { step: "error", key: `report.${code}` as Key } : { step: "error", key: "error.failed", detail: String((err as Error)?.message ?? err).slice(0, 300) });
     }
   };

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { ActionButton } from "../components/ActionButton";
+import { AnonymousReports } from "../components/AnonymousReports";
 import { ActionTable, ConnectBar, Notice } from "../components/office";
 import { ErrorState, Loading, StatusPill } from "../components/ui";
 import { get, type Config, type Escrow, type Job, type Licence } from "../lib/api";
@@ -57,7 +58,7 @@ export default function Slbfe() {
         {tab === "licences" && <Licences {...office} />}
         {tab === "jobs" && <JobApprovals {...office} />}
         {tab === "escrows" && <Escrows {...office} />}
-        {tab === "midnight" && <AnonymousReports {...office} ready={!!config.data.midnight_contract} />}
+        {tab === "midnight" && <AnonymousReports contract={config.data.midnight_contract} payments={paid.filter((e) => e.commitment).map((e) => ({ ...e, licence: jobOf(office, e)?.licence_no, agency: agencyName(office, e) }))} />}
       </div>
     </div>
   );
@@ -158,28 +159,6 @@ function EscrowActions({ escrow, enabled }: { escrow: Escrow; enabled: boolean }
           />
         </div>
       )}
-    </div>
-  );
-}
-
-function AnonymousReports({ ready, ...o }: Office & { ready: boolean }) {
-  return (
-    <div className="space-y-3">
-      <p className="max-w-3xl text-slate-700">
-        A worker who paid can report the agency once without showing who they are. SLBFE switches this on for each payment. It needs the SLBFE admin key, so it runs on the office
-        computer and not in the browser: <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm">pnpm midnight register-pending</code>
-      </p>
-      {!ready && <Notice>The Midnight contract is not set up on this server yet (MIDNIGHT_CONTRACT_ADDRESS is empty).</Notice>}
-      <ActionTable
-        columns={["Payment", "Agency", "Anonymous reports"]}
-        empty="No payments to switch on yet."
-        rows={o.paid
-          .filter((e) => e.commitment)
-          .map((e) => ({
-            key: e.id,
-            cells: [e.id, agencyName(o, e), e.midnight_tx ? <span className="font-semibold text-green-800">✓ On</span> : "Waiting"],
-          }))}
-      />
     </div>
   );
 }

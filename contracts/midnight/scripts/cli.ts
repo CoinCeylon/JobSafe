@@ -1,4 +1,7 @@
-// JobSafe complaints contract on Midnight Preprod.
+// JobSafe complaints contract on Midnight Preprod, from the command line.
+// The normal way is the web app (/slbfe, "Anonymous reports"), which uses Lace and needs no key.
+// Midnight closed its own Preprod servers in Oct/Nov 2026, so this tool needs a Blockfrost "Midnight Preprod" project id
+// (no new accounts since 1 Dec 2026), or MN_TEST_* addresses of another network, such as a local one.
 //
 //   pnpm --filter @jobsafe/midnight cli admin-key        new SLBFE admin secret (put in .env)
 //   pnpm --filter @jobsafe/midnight cli deploy           deploy, prints MIDNIGHT_CONTRACT_ADDRESS
@@ -8,14 +11,14 @@
 //   pnpm --filter @jobsafe/midnight cli smoke JS-LIC-1001   register 2 workers, 2 complaints, 3rd rejected
 //
 // .env: MIDNIGHT_TEST_MNEMONIC (funded tNIGHT + DUST), MIDNIGHT_ADMIN_SECRET, MIDNIGHT_CONTRACT_ADDRESS,
-//       MIDNIGHT_PROOF_SERVER_PORT (default 6300, `docker compose up -d proof-server`).
+//       MIDNIGHT_BLOCKFROST_ID, MIDNIGHT_PROOF_SERVER_PORT (default 6300, `docker compose up -d proof-server`).
 import { ContractState } from "@midnight-ntwrk/compact-runtime";
 import { deployContract, findDeployedContract } from "@midnightntwrk/midnight-js-contracts";
 import {
   createLogger,
+  EnvVarRemoteTestEnvironment,
   initializeMidnightProviders,
   MidnightWalletProvider,
-  PreprodTestEnvironment,
   StaticProofServerContainer,
   WalletSeeds,
 } from "@midnightntwrk/testkit-js";
@@ -32,7 +35,18 @@ const need = (k: string) => {
 const logger = createLogger("midnight-cli.log", ".midnight");
 
 async function connect() {
-  const env = new PreprodTestEnvironment(logger);
+  if (!process.env.MN_TEST_INDEXER) {
+    const id = `?project_id=${need("MIDNIGHT_BLOCKFROST_ID")}`;
+    Object.assign(process.env, {
+      MN_TEST_NETWORK_ID: "preprod",
+      MN_TEST_WALLET_NETWORK_ID: "preprod",
+      MN_TEST_INDEXER: `https://midnight-preprod.blockfrost.io/api/v0${id}`,
+      MN_TEST_INDEXER_WS: `wss://midnight-preprod.blockfrost.io/api/v0/ws${id}`,
+      MN_TEST_NODE: `https://rpc.midnight-preprod.blockfrost.io${id}`,
+      MN_TEST_NODE_WS: `wss://rpc.midnight-preprod.blockfrost.io${id}`,
+    });
+  }
+  const env = new EnvVarRemoteTestEnvironment(logger);
   const config = await env.start(new StaticProofServerContainer(Number(process.env.MIDNIGHT_PROOF_SERVER_PORT ?? 6300)));
   const seed = WalletSeeds.fromMnemonic(need("MIDNIGHT_TEST_MNEMONIC")).masterSeed;
   const wallet = await MidnightWalletProvider.build(logger, config, seed);
