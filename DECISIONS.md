@@ -142,4 +142,4 @@ Main decisions for JobSafe, newest at the bottom of each phase. Each entry: what
 | D7.12 | Without keys (fresh clone), the desks open with **one click as a sample officer or agency**. It is off as soon as `SLBFE_PKH` is set. | Judges can look around without a wallet. | Screenshots only. |
 | D7.13 | **Two officers signing together** and a key for each officer stay on the roadmap. | It changes the Cardano contracts, which is too risky on submission day. | Rush it in. |
 | D7.14 | **The menu shows only your own page**: nobody signed in = "Check a job" and "Sign in". Workers sign in by connecting a wallet, staff by also signing a message. | The desks are nobody else's business, and a job seeker sees one clear thing to do. | Show all pages and lock them. |
-| D7.15 | The fee is explained with **three still pictures in rupees**, not moving coins. | The user test: the animation was hard to understand. | Keep the animation. |
+| D7.15 | The fee is explained with **three still pictures in rupees**, not moving coins. | In the team review, the animation was hard to understand. | Keep the animation. |
