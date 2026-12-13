@@ -12,7 +12,7 @@ pnpm install
 pnpm dev:backend
 ```
 
-It runs on `http://localhost:4000`. With an empty `.env` it starts with an in-memory store and the chain switched off; build and verify endpoints then return `503` or fall back to database statuses.
+It runs on `http://localhost:4000`. For sample data with no keys, use `pnpm demo:backend` (in-memory, chain off). With an empty `.env` it starts with an in-memory store and the chain switched off; build and verify endpoints then return `503` or fall back to database statuses.
 
 | `.env` | Effect |
 |---|---|
@@ -32,7 +32,7 @@ pnpm seed
 pnpm test:backend
 ```
 
-58 tests, fully offline. The real Aiken scripts from `contracts/aiken/plutus.json` are evaluated locally by Mesh (Scalus), using throwaway in-memory wallets:
+60 tests, fully offline. The real Aiken scripts from `contracts/aiken/plutus.json` are evaluated locally by Mesh (Scalus), using throwaway in-memory wallets:
 - `chain.test.ts`: every transaction builder, plus script rejections (departure before visa, wrong SLBFE key).
 - `api.test.ts`: the full HTTP flow on a simulated chain: licences → suspend → job approval → verify → bot → fund → visa → departure → refund → tamper detection → complaints → offline fallback.
 - `verdict.test.ts`: all 23 AI fixtures get their expected verdict; details-hash stability.
@@ -58,6 +58,6 @@ Build endpoints take the wallet state in the body: `{ utxos, changeAddress, coll
 | POST | `/api/tx/submitted` | Frontend | records `{kind, id, txHash, action/status}` |
 | POST | `/api/complaints` | Worker | stored complaint + new count |
 | GET | `/api/agencies/:no/score` | Public | complaints, escrows, departures, refunds |
-| POST | `/api/bot/check` | AI service | verdict + reasons + verify link |
+| POST | `/api/bot/check` | AI service | verdict + `reason_codes` (stable, the bot translates them) + `reasons` (English) + verify link |
 
 **Source of truth:** statuses come from the chain (registry datum, escrow datum). The database holds job details and a cache. `/verify` recomputes the details hash from the database and compares it with the hash SLBFE signed, so any edit shows up as "Tampered".

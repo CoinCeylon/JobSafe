@@ -79,6 +79,13 @@ You should get JSON with a `block_height`. If we ever hit rate limits, get a fre
 4. Optional polish: `/setdescription` → "Forward me a foreign-job ad. I'll tell you if it's SLBFE-approved." and `/setuserpic` with the JobSafe logo.
 5. If the token ever leaks, run `/revoke` in BotFather immediately.
 
+### 3d. AI key (so the bot can read pictures)
+
+Without a key the bot still checks **text** ads with offline rules.
+
+1. Sign in at <https://platform.claude.com> (a separate account from claude.ai), add a small credit, and create an API key.
+2. In `.env`: `AI_PROVIDER=anthropic` and `AI_API_KEY=...`.
+
 **Check:** the Koios curl returns a block; Supabase URL and service_role key are in `.env` and the tables exist; the bot exists and appears in Telegram search.
 
 ---

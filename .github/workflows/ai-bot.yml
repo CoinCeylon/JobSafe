@@ -1,0 +1,20 @@
+name: AI bot
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["ai-bot/**", "backend/src/verdict.ts", ".github/workflows/ai-bot.yml"]
+  pull_request:
+    paths: ["ai-bot/**", "backend/src/verdict.ts", ".github/workflows/ai-bot.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q

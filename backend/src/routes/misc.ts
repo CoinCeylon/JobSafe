@@ -114,6 +114,7 @@ export function miscRoutes(deps: Deps) {
     res.json({
       verdict: e.verdict,
       reasons: e.reasons,
+      reason_codes: e.reason_codes,
       language: ad.language,
       licence: e.agency && { licence_no: e.agency.licence_no, name: e.agency.name, status: e.lic?.status, expires_at: e.lic?.expiresAt ?? e.agency.expires_at },
       job: e.job && { id: e.job.id, job_title: e.job.job_title, country: e.job.country },
