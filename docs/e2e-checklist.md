@@ -39,4 +39,5 @@ Also by hand: Lace on the wrong network (clear message), and a cancelled signatu
 | 14 Dec 2026 | Menu and pages: nobody signed in, worker, agency, officer, and an officer whose session ended | Pass, with sample data |
 | 14 Dec 2026 | Sign in as SLBFE with the real Lace | Pass, and written in the activity log |
 | 14 Dec 2026 | Steps 5 and 9 on a private Midnight network, with a stand-in that gives its addresses in Lace's format | Pass. Found and fixed: the browser has no `Buffer`, which the Midnight library needs to read those addresses |
-| | Steps 5 and 9 on Preprod with Lace | Not done yet |
+| 14 Dec 2026 | Step 5 with the real Lace on Midnight Preprod: deploy the contract, switch reports on for two payments | Pass |
+| | Step 9 (send the report) on Preprod with Lace | Not done yet |

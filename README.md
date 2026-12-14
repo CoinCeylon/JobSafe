@@ -40,7 +40,7 @@ Built on **Cardano** and **Midnight**, with an **AI bot** that checks job ads in
 | Agency | Signs in with its wallet | Send job orders, see why one was rejected, print the QR poster, see its own fees |
 | SLBFE officer | Signs in with the SLBFE wallet | Approve or reject jobs, suspend an agency, record visa and departure, settle a dispute, read reports, save the activity log |
 
-## Target audience, and who pays
+## Target audience and sustainability: who pays
 
 | Who | What they get | Pays |
 |---|---|---|
@@ -53,11 +53,11 @@ Built on **Cardano** and **Midnight**, with an **AI bot** that checks job ads in
 
 **Getting adopted:** JobSafe can start with a few volunteer agencies, before any government decision. SLBFE joins in a later pilot, and licence renewal is the natural moment to make it standard. Details, assumptions and risks: [docs/adoption-brief.md](docs/adoption-brief.md).
 
-## Why blockchain, and why two of them
+## Why Cardano and Midnight
 
 - **Why not a normal SLBFE database?** Scammers already copy SLBFE's website. A signature on Cardano can be checked without trusting any website, ours included.
 - **Why Cardano for the fee?** After the deadline the worker takes the money back with their own wallet, without asking the agency or us. SLBFE can settle a dispute, but the contract only lets the money go to the worker or the agency, never to SLBFE or JobSafe.
-- **Why Midnight for reports?** A public chain would show who complained. Midnight proves "this person really paid this agency, and has not reported before" without showing who.
+- **Why Midnight for reports?** A public chain would show who complained. Midnight proves "the sender really paid this agency, and this payment has not been used for a report before" without showing who.
 - **Why AI?** Scam ads are messy pictures in three languages. The AI only *reads* the ad. It never decides, so an ad that says "this job is verified" changes nothing.
 
 ## Technical overview
@@ -158,7 +158,7 @@ For development without Docker, see the READMEs in [backend](backend/README.md),
 | Signed in the real Lace wallet | [fee locked](https://preprod.cardanoscan.io/transaction/f1aad367c52f5786103eeaf9977f80cf6d62dbd1e021d37d143cfb27f1d50aaa), [visa recorded](https://preprod.cardanoscan.io/transaction/cd2b282d04ee9072f7cf3b4438d53b81af3b3142f0c277320814e8e67df5f9dc), [money taken back](https://preprod.cardanoscan.io/transaction/e462f422f3a1ff253f6a8e1c5340492b497b7e63347a3c750895b99357429f2e) |
 | Refund after the deadline | [`d0a9b176…`](https://preprod.cardanoscan.io/transaction/d0a9b176158e77d557797af3c78febc3e3548c7c0c369b0939531b1094ad356e) |
 
-**Midnight:** the reports contract is not on Preprod yet. The full flow was tested on a private Midnight network (see below).
+**Live on Midnight Preprod:** the anonymous reports contract, deployed from the officer desk with the real Lace wallet. Address: `0b649e7209582b0a9c240b539ef75493661c9abcaa36acdffa6cba09a8ce0e1b`. Reports are switched on there for two test payments.
 
 ## Tests
 
@@ -177,7 +177,7 @@ For development without Docker, see the READMEs in [backend](backend/README.md),
 ## What is not done yet
 
 - **Wallet:** signing in as SLBFE, paying a fee, recording a visa and taking the money back work with the real Lace wallet on Preprod. The agency sign-in and the other buttons were tested with a stand-in that signs like a browser wallet.
-- **Midnight:** the report flow works on a private network with a stand-in for Lace: one report is counted, a second is refused. It has not run on Preprod.
+- **Midnight:** deploying the contract and switching reports on work with the real Lace wallet on Preprod. Sending the report itself was tested on a private Midnight network with a stand-in for Lace: one report is counted, a second is refused. The limit is one report for each payment, not for each person.
 - **AI:** the 23 test ads were written by us. Accuracy on real ads will be different.
 - **Translations:** the Sinhala and Tamil texts are machine-written and need a native speaker's check.
 - **One SLBFE key:** today one key can approve, suspend and settle disputes, so the activity log shows the wallet, not the officer's name. A real service needs a key for each officer, and several officers to sign together. See the [roadmap](docs/adoption-brief.md#roadmap).
