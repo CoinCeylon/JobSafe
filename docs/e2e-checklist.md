@@ -37,6 +37,7 @@ Also by hand: Lace on the wrong network (clear message), and a cancelled signatu
 | 14 Dec 2026 | Sign in, pay, record visa and departure by clicking through the new pages on Preprod, with a stand-in for Lace | Pass |
 | 14 Dec 2026 | `pnpm e2e` on the running app in Docker, with Supabase | 18 of 18. The 2 ad checks were skipped (AI service off) |
 | 14 Dec 2026 | Menu and pages: nobody signed in, worker, agency, officer, and an officer whose session ended | Pass, with sample data |
+| 14 Dec 2026 | Sign in as SLBFE with the real Lace | Pass, and written in the activity log |
 | 14 Dec 2026 | Steps 5 and 9 on a private Midnight network, with a stand-in that gives its addresses in Lace's format | Pass. Found and fixed: the browser has no `Buffer`, which the Midnight library needs to read those addresses |
-| | Sign in with the real Lace | Not done yet |
-| | Steps 5 and 9 on Preprod with Lace | Not done yet |
+| 14 Dec 2026 | Step 5 with the real Lace on Midnight Preprod: deploy the contract, switch reports on for two payments | Pass |
+| | Step 9 (send the report) on Preprod with Lace | Not done yet |
