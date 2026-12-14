@@ -4,7 +4,7 @@
 
 Built on **Cardano** and **Midnight**, with an **AI bot** that checks job ads in Sinhala, Tamil and English.
 
-> **Demo video:** [VIDEO_LINK_HERE](https://youtu.be/oS97b0W5f9k)
+> **Demo video:** [VIDEO_LINK_HERE](https://youtu.be/wsVPGhdYbfM?si=WeuGOPRQiIAr2txj)
 >
 > UniHack 2026 · Team **ByteForce**, NSBM Green University · Test networks only, no real money · A student project, not an official SLBFE service
 
